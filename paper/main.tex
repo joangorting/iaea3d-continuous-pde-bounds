@@ -1,0 +1,254 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=23mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,microtype,hyperref}
+\definecolor{ink}{RGB}{25,47,71}
+\definecolor{sea}{RGB}{0,101,108}
+\definecolor{rust}{RGB}{161,65,21}
+\definecolor{pale}{RGB}{221,238,238}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,pdfauthor={Anders Houlberg},
+pdftitle={Continuous eigenvalue bounds for ANL-7416 Problem 11-A1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\renewcommand{\arraystretch}{1.17}
+\newcommand{\head}[1]{{\small\sffamily\bfseries\color{sea}ANL-7416\quad /\quad 11-A1\hfill #1}\par
+{\color{ink}\hrule height .7pt}\vspace{8pt}}
+\newcommand{\sheet}[2]{\clearpage\head{#1}{\LARGE\bfseries\color{ink}#2\par}\medskip}
+\newcommand{\subhead}[1]{\par\medskip{\large\sffamily\bfseries\color{sea}#1}\par}
+\newcommand{\result}[5]{#1 & #2 & #3 & #4 & #5 \\}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\eff}{k_{\mathrm{eff}}}
+\newcommand{\half}{k_{1/2}}
+\newcommand{\fd}{k_{0.4692}}
+\newcommand{\RO}{\Gamma_R}
+\newcommand{\fuel}{\Omega_f}
+\linespread{1.075}
+\raggedbottom
+\begin{document}
+\head{AINDERS MATH LAB\qquad 1.0.0}
+{\raggedright\huge\bfseries\color{ink}Continuous eigenvalue bounds for the three-dimensional IAEA PWR\par}
+\medskip
+\textbf{Anders Houlberg}\qquad
+\href{https://orcid.org/0009-0001-5943-3957}{0009-0001-5943-3957}\qquad
+\href{mailto:anders@ainders.dk}{anders@ainders.dk}
+
+\subhead{Abstract}
+We enclose the principal multiplication factor of the continuous two-group diffusion problem in ANL-7416, BSS-11-A1. For the printed finite-difference coefficient interpreted as a Robin law, the interval has width 2.01779 pcm. A second reading, based on zero incoming partial current, gives 2.03792 pcm. The enclosures overlap. A comparison of the primal and adjoint equations nevertheless orders the two radii strictly.
+
+An integer inertia bound on a single moment kernel controls the complement of the trial field. Equilibrated fluxes for four continuous trial functions bound a scalar Schur equation. The proof uses no extrapolation in the mesh size and assumes no spectral gap.
+
+\subhead{The two enclosures}
+Each row gives strict lower and upper bounds. The primary law is $\gamma=0.4692$. Here one pcm denotes $10^{-5}$ in absolute $k$, and the cell dimensions in cm are $(10,10,20)/n$.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$\gamma$ & $n$ & Lower & Upper & Width (pcm)\\
+\midrule
+\result{0.4692}{8}{1.0289527941}{1.0292056594}{25.28653}
+\result{0.4692}{16}{1.0290641700}{1.0290843479}{2.01779}
+\addlinespace
+\result{1/2}{8}{1.0289480227}{1.0292021045}{25.40818}
+\result{1/2}{16}{1.0290598173}{1.0290801965}{2.03792}
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(418,85)
+\put(3,62){\small $\gamma=0.4692$}
+\put(3,39){\small $\gamma=1/2$}
+\put(197.7,60){\color{sea}\rule{201.779pt}{8pt}}
+\put(154.173,37){\color{rust}\rule{203.792pt}{8pt}}
+\put(106,24){\line(1,0){300}}
+\multiput(106,20)(100,0){4}{\line(0,1){4}}
+\put(106,9){\makebox(0,0){\small 1.029055}}
+\put(206,9){\makebox(0,0){\small 1.029065}}
+\put(306,9){\makebox(0,0){\small 1.029075}}
+\put(406,9){\makebox(0,0){\small 1.029085}}
+\end{picture}
+
+{\small Fine intervals on a common $k$ axis. Their intersection spans 1.60265 pcm.}
+\end{center}
+The observed reductions in width exceed $12.53$ and $12.46$, respectively. Both comparisons use the same coercivity threshold $k_0=1.021$. Neither reduction is invoked to predict an error on another mesh.
+
+\sheet{01\quad MODEL}{Geometry and weak equations}
+Use the interior of the closed union of the occupied quarter boxes. In both radial directions the cuts are $0,10,30,50,70,90,110,130,150,170$ cm. The rows below run from the outer north edge toward the horizontal axis. A dot denotes empty space.
+\begin{center}
+\begin{minipage}{.27\linewidth}
+\begin{verbatim}
+4444.....
+111444...
+2211144..
+22221144.
+32223114.
+222222144
+222222114
+222222214
+322232214
+\end{verbatim}
+\end{minipage}
+\begin{minipage}{.67\linewidth}
+\begin{tabular}{rrrrrrr}
+\toprule
+Zone & $D_1$ & $D_2$ & $S$ & $a$ & $b$ & $F$\\
+\midrule
+1 &1.5&.4&.02&.03&.080&.135\\
+2 &1.5&.4&.02&.03&.085&.135\\
+3 &1.5&.4&.02&.03&.130&.135\\
+4 &2.0&.3&.04&.04&.010&0\\
+5 &2.0&.3&.04&.04&.055&0\\
+\bottomrule
+\end{tabular}
+
+\small Diffusion coefficients in cm, other constants in inverse cm. Fast removal $a$ includes downscatter $S$. Thermal absorption is $b$ and thermal production is $F$.
+\end{minipage}
+\end{center}
+Extrude through $0<z<380$. Use zone 4 below 20 and the map from 20 to 360, switching the square $(30,50)^2$ to zone 3 above 280. Above 360 assign zone 5 over every rod, including that square, and zone 4 elsewhere. The quarter area is $24,100$ cm$^2$. The full core has 177 assemblies. There is no axial buckling term.
+
+\subhead{Boundary convention}
+Reflect on the two coordinate planes. On all other faces $\Gamma$, including steps and both ends, impose $D\partial_n u+\gamma u=0$ in each group. Page 280 gives $0.4692$ for finite differences. Integrating a $P_1$ angular approximation over the incoming hemisphere gives the alternative condition $u/4+D\partial_n u/2=0$. We treat these as separate continuous problems.
+
+\subhead{Energy space}
+Use the exchange-invariant subspace $V$ of real $H^1$ on the quarter. With all volume integrals over that quarter, set
+\[
+ A(u,v)=\int (D_1\nabla u\cdot\nabla v+a uv)+\gamma\int_\Gamma uv,
+ \qquad B=A\big|_{D_1,a\,\mapsto\,D_2,b}.
+\]
+The trace theorem and positive coefficients give bounded coercive forms. Lax--Milgram gives the solution operators. The weak equations $kAx=Fy$, $By=Sx$ lead to $K=A^{-1}FB^{-1}S$ on invariant $L^2$. Rellich gives compactness and testing with negative parts gives positivity. Our target is the spectral radius of the corresponding full-core operator.
+
+\sheet{02\quad COERCIVITY}{Counting negative directions}
+Let $T$ be the fuel, $m(u)=\int_Tu$ and $W=\ker m$. Write $A[u]=A(u,u)$ and
+\[
+ b_k(u,v)=kA(u,v)-(Fv,B^{-1}Su).
+\]
+We require $b_k(u,u)\ge(k-k_0)A[u]$ on $W$. Put $C,E=(F/\tau\pm\tau S)/2$ in that order, with $\tau=5/2$. Symmetry of $B^{-1}$ and square completion express $b_{k_0}(u,u)$ as the infimum in $w$ of the supremum in $Z$ of
+\[
+ k_0 A[u]+B[w]-2(Cu,w)+2(Eu,Z)-B[Z].
+\]
+Restricting $Z$ to conforming invariant trilinears lowers this supremum.
+
+\subhead{Local comparison}
+On a box write $v_0$ for the mean, $\Delta_i$ for the high minus low face mean and $J_i$ for their sum minus $2v_0$. With shifted Legendre polynomials let $M_i$ be the mean of $P_1(s_i)v$. Project onto constants and the three first modes. Keep the projected reaction and coupling terms exactly. For residuals use the losses $(d,e,\eta)=(.0034,0,.001)$ on fuel and $(.06,.0149,.04)$ elsewhere. The determinant test $(k_0a+d)(b+e)\ge C^2$ pays for the $u,w$ cross term. Young's inequality costs $\eta$ on $u$ and $E^2/\eta$ on the unprojected remainder of $Z$.
+
+For $(D,L)=(k_0D_1,d+\eta)$ or $(D_2,e)$ the directional contribution per unit volume is bounded below by
+\[
+ \frac{D}{h_i^2}\Delta_i^2+
+ \left(\frac{D}{h_i^2}-\frac{L}{9.869}\right)
+ \left[3J_i^2+5(\Delta_i-6M_i)^2\right].
+\]
+Indeed, compare the projection error with the variance after subtracting $\sum_i\Delta_i P_1(s_i)/2$. Box Poincaré with $\pi^2>9.869$ then charges only the nonconstant derivative. Integration by parts against $P_0,P_1,P_2$ gives the three moments in the formula. Use face Jensen for positive Robin energies and keep the negative $Z$ energy exactly.
+
+\subhead{The single border}
+Add $2\lambda m(u)/400000$. The six local moments condense by positive pivots. On restoring them, maximizing in $Z$ splits off 89,012 negative directions. A shear of $\lambda$ isolates one hyperbolic plane, leaving the restriction to $m=0$. An upper count of 89,013 forces that restriction to be nonnegative and proves the required estimate. The two low radial faces on diagonal cells remain distinct. This enlarges the tested space while admitting all true symmetric means.
+
+\sheet{03\quad CERTIFICATES}{From boxes to dual residuals}
+The count uses boxes of sides $(10/3,10/3,5)$ cm. Both implementations have 83,904 cell orbits and 770,205 active coordinates. Flooring each scaled 23 by 23 volume or face block and deducting 23 diagonal units gives a lower form by the absolute row sum bound. Congruence preserves the comparison under assembly.
+
+At each pivot the trailing rank-one update has entry error below one unit in A and two in B. Subtract that allowance times the trailing dimension on the diagonal. The resulting Schur form is lower for either pivot sign. Thus the accumulated negative count bounds the exact index above. The companion proof details the binary64 integer range checks for A and fixed-point floor bounds for B.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Verifier & Scale & Final pivot, $0.4692$ & Final pivot, $1/2$\\
+\midrule
+A & $2^{36}$ & 4585511666 & 4592037838\\
+B & $2^{41}$ & 159933652114 & 160139352249\\
+\bottomrule
+\end{tabular}
+\end{center}
+All four runs give 89,013 negatives. The two implementations use different orders, so only the signs of the final pivots need agree.
+
+\subhead{Flux construction}
+Take exchange-symmetric continuous tensor quadratics $x,p,y,q$ and centre $c$. For the four residuals
+\[
+ r=cAx-Fy,\quad s=cAp-Sq,\quad t=By-Sx,\quad v=Bq-Fp
+\]
+use a vector field $Q$ per trial $U$, with $\alpha=c,c,1,1$ respectively. Its coordinate normal polynomials are shared on interior faces. The exterior normal is $-\alpha\gamma U$ on $\Gamma$ and zero on the axes. Cell integration by parts cancels every interior trace, even at material changes and rod tips. There are no edge terms. For reaction $a_g$ and source $f$, the squared dual norm is at most
+\[
+ \int\frac{|\alpha D_g\nabla U-Q|^2}{D_g}
+ +\int\frac{|\alpha a_g U-f-\operatorname{div}Q|^2}{a_g}.
+\]
+For each transverse mode let $L,H$ be the two face values. Subtract linear flux divergence from the reaction defect. Distribute each nonconstant remainder among its active directions with relative weights $4,4,1$. For assigned first and second modes $T_1,T_2$ put $q_2=h_iT_1/6$, $q_3=h_iT_2/10$. The lower two coefficients are $(H+L)/2-q_2$ and $(H-L)/2-q_3$. Legendre differentiation cancels every nonconstant defect. We charge the full constant remainder.
+
+\sheet{04\quad ENCLOSURE}{A signed Schur test}
+For $D=k-k_0>0$ the unique correction $e\in W$ solves $b_k(x+e,W)=0$. Subtracting two such equations bounds the change in $e$ by $|k-k'|\|x+e(k')\|_A/D$. Thus $J(k)=b_k(x+e,p)$ is continuous. Both fuel moments $m(x),m(p)$ are positive. As $p$ complements $W$, a zero gives a nonzero solution. Conversely a real eigenvector cannot lie in $W$. Match its moment to $x$ and invoke uniqueness to recover the zero.
+
+Put $M=A(x,p)$, $H=cM+B(y,q)-(Sx,q)-(Fy,p)$ and $\delta=k-c$. Substitution gives $|b_c(x,p)-H|\le tv$, using the thermal dual bounds. For $\sigma=\pm1$ bound the restricted norm of $b_k(x,\cdot)+\sigma b_k(\cdot,p)$ by $N_\sigma+|\delta|L_\sigma$, where
+\[
+ L_\sigma^2=A[x]+A[p]+2\sigma M-.03\,(m(x)+\sigma m(p))^2/6018000.
+\]
+Subtracting the fuel mean in the $.03$ part of the reaction preserves the pairing on $W$.
+
+\subhead{Combining the residuals}
+Use subscripts $g,d$ for the two norms on the preceding page. Let $f_\sigma$ denote the fast gradient norm after combining defects with weights $(1,\sigma)$ and $t_\sigma$ the thermal one with $(1,4\sigma/27)$. On fuel $S=4F/27$. Elsewhere $F=0$. For $z=B^{-1}(Fw)$, the bound $F^2\le 2.76^2 ab$ gives
+\[
+ \|\sqrt{D_2}\nabla z\|^2+\|\sqrt b z\|^2
+ \le 2.76\|\sqrt a w\|_T\|\sqrt b z\|.
+\]
+The gradient norm is at most half the source bound. Use $S^2\le4ab$ off fuel, then Cauchy on the two disjoint source regions. This gives
+\[
+ U=2.76(t_\sigma/2+t_d+4v_d/27),\quad V_*=2(v_g/2+v_d),
+ \quad N_\sigma^2=f_\sigma^2+(r_d+s_d+\sqrt{U^2+V_*^2})^2.
+\]
+
+\subhead{Endpoint signs}
+Since $b_k(x,e)\le-D\|e\|_A^2$, square completion bounds $-\sigma b_k(e,p)$ above by $(N_\sigma+|\delta|L_\sigma)^2/(4D)$. With $g=c-k_0$ check at each signed distance $\delta=\sigma d$ that
+\[
+ 0<d<g,\qquad 4(g+\sigma d)(dM+\sigma H-tv)>(N_\sigma+dL_\sigma)^2.
+\]
+Thus $\sigma J(c+\sigma d)>0$. For the positive sign both linear and quadratic coefficients of the margin are positive. No larger real root exists. Continuity supplies an interior root.
+
+\sheet{05\quad COMPARISON}{From a real root to strict ordering}
+The interior positive root makes the spectral radius positive. Krein--Rutman gives a nonnegative eigenvector at the real radius. The sign and exclusion tests therefore enclose it. Even extension across the two axes and averaging test functions give a full-core weak solution. Conversely the full-core positive compact operator has a nonnegative Perron vector. Its average under reflections and exchange cannot vanish and gives the same radius in the invariant problem.
+
+\subhead{An identity independent of resolution}
+Let $\gamma'>\gamma$, with Perron pair $(x',y')$ at $k'=k_{\gamma'}$. At $\gamma$ take a nonnegative eigenvector $h$ of $K^*$ at $k=k_\gamma$. Put $p=A^{-1}h$, $q=B^{-1}Fp$. Then $kAp=Sq$. Testing across the two systems gives
+\[
+ kA(x',p)=(Sx',q)=B'(y',q)=(Fp,y')+(\gamma'-\gamma)\int_\Gamma y'q.
+\]
+Since $(Fp,y')=k'A'(x',p)$,
+\[
+ \boxed{\displaystyle k-k'=(\gamma'-\gamma)
+ \frac{\int_\Gamma(k'x'p+y'q)}{A_\gamma(x',p)}>0.}
+\]
+Indeed, nonnegative nonzero fast fields are strictly positive in the interior by weak Harnack and connectedness. Both thermal sources are nonzero and the same argument applies. The denominator equals $(h,x')>0$. Traces are nonnegative by truncation. On an open disk inside the bottom reflector face, constant coefficients and flat Robin data give smoothness by local boundary regularity and iteration. At a boundary zero, Hopf's lemma on an interior tangent ball forces a strictly negative outward derivative, contradicting the Robin condition. This positive patch suffices. No lower bound on the size of the shift is claimed.
+
+\subhead{Reading the benchmark values}
+ANL-7416 Supplement 2 (1977), pp.~277--280, 283, and 285, gives the geometry, constants, and VENTURE extrapolated value $1.02903$~\cite{anl7416}, which lies below both fine intervals; no boundary-law attribution or correction of VENTURE is claimed. Published nodal and finite-element comparisons in Mendes, Paix\~ao, and Vellozo (Table~2)~\cite{mendes} include ARROTA and NESTLE at $1.02899$ and IQSBOX at $1.02911$; some other rows in the same table lie outside that span. Soliman (COMSOL~5.2, p.~3)~\cite{soliman} reports $1.02934$, and the Seamplex FeenoX 3D IAEA example ($\gamma=0.4692$)~\cite{feenox} reports $1.02918$ (quarter-core) and $1.02912$ (eighth-core). A 2026 \textit{Frontiers in Energy Research} study by Hu et~al.~\cite{frontiers2026} reports $1.02896692$ for its final PINN stage (Table~6; Table~7 prints $1.0289669$ and a $3.67$~pcm difference) and $1.0290036$ for same-mesh $Q_1$ FEM (Section~3.3). Related mathematical work on two-sided eigenvalue bounds and guaranteed diffusion error estimation appears in Reister~\cite{reister}, Ciarlet, Do, and Madiot~\cite{ciarlet}, and Conjungo Taumhas et~al.~\cite{conjungo}. Code versions, boundary treatments, and discretization errors across external studies have not been reconciled here; see \texttt{PRIOR\_ART.md} for scope and provenance.
+
+\sheet{06\quad REFERENCES}{References and disclosure}
+\begingroup
+\small
+\raggedright
+\renewcommand{\section}[2]{}%
+\begin{thebibliography}{9}
+\bibitem{anl7416}
+Argonne Code Center, \emph{Benchmark Problem Book}, ANL-7416 Supplement~2, BSS-11-A1, pp.~277--285, 1977. \href{https://corephysics.com/benchmarks/anl7416_benchmark11.pdf}{\texttt{corephysics.com/benchmarks/anl7416\_benchmark11.pdf}}
+
+\bibitem{mendes}
+Jadna Mara Santos Mendes, S\'ergio Barros Paix\~ao, and Sergio de Oliveira Vellozo, ``New 3D Diffusion Code Based on The Nodal Polynomial Expansion'', \emph{Brazilian Journal of Radiation Sciences} \textbf{08-03A} (2020), 01--12, DOI~\href{https://doi.org/10.15392/bjrs.v8i3A.1489}{\texttt{10.15392/bjrs.v8i3A.1489}} (Table~2: ARROTA/NESTLE $1.02899$, IQSBOX $1.02911$). \href{https://www.bjrs.org.br/revista/index.php/REVISTA/en/article/download/1489/665/7972}{\texttt{bjrs.org.br/.../1489/665/7972}}
+
+\bibitem{soliman}
+Abdelfattah Y.~Soliman, ``Validation of COMSOL Multiphysics\textsuperscript{\textregistered} for PWR Power Distribution via 3D IAEA PWR Benchmark Problem'', \emph{Proceedings of the 2017 COMSOL Conference in Rotterdam}, p.~3 (COMSOL~5.2, $1.02934$). \href{https://www.comsol.com/paper/download/442091/soliman\%20_paper.pdf}{\texttt{comsol.com/paper/download/442091/soliman\%20\_paper.pdf}}
+
+\bibitem{feenox}
+Seamplex, ``Neutron diffusion'' (FeenoX Section~2, IAEA 3D PWR Benchmark, $\gamma=0.4692$: quarter-core $1.02918$, eighth-core $1.02912$). \href{https://www.seamplex.com/feenox/examples/neutron_diffusion.html}{\texttt{seamplex.com/feenox/examples/neutron\_diffusion.html}}
+
+\bibitem{frontiers2026}
+Kui Hu, Xiaoyu Wang, Peng Zhang, Yunhuang Zhang, Zhiyuan Feng, Xiang Xiao, Yuan Xu, and Yuan Yuan, ``A weak-form discrete physical-residual PINN method for solving multigroup neutron diffusion equations'', \emph{Frontiers in Energy Research} \textbf{14} (2026), 2005399 (Section~3.3, Table~6: PINN $1.02896692$, $Q_1$ FEM $1.0290036$), DOI~\href{https://doi.org/10.3389/fenrg.2026.2005399}{\texttt{10.3389/fenrg.2026.2005399}}.
+
+\bibitem{reister}
+David B.~Reister, ``Optimum Eigenvalue Bounds for Neutron Diffusion and Transport Theory'', \emph{Nuclear Science and Engineering} \textbf{51} (1973), 316--323, DOI~\href{https://doi.org/10.13182/NSE73-A26608}{\texttt{10.13182/NSE73-A26608}}.
+
+\bibitem{ciarlet}
+Patrick Ciarlet, Minh Hieu Do, and Fran\c{c}ois Madiot, ``\emph{A posteriori} error estimates for mixed finite element discretizations of the Neutron Diffusion equations'', \emph{ESAIM: Mathematical Modelling and Numerical Analysis} \textbf{57} (2023), 1--27, DOI~\href{https://doi.org/10.1051/m2an/2022078}{\texttt{10.1051/m2an/2022078}}.
+
+\bibitem{conjungo}
+Yonah Conjungo~Taumhas, Genevi\`eve Dusson, Virginie Ehrlacher, Tony Leli\`evre, and Fran\c{c}ois Madiot, ``Reduced basis method for non-symmetric eigenvalue problems: application to the multigroup neutron diffusion equations'', \href{https://arxiv.org/abs/2307.05978}{\texttt{arXiv:2307.05978}} (2023).
+\end{thebibliography}
+\endgroup
+
+\medskip
+\paragraph{Author and AI-Use Disclosure.}
+Anders Houlberg is the sole author. AI assistance included proof development, coding, tests and drafting. Lean checks algebra and finite endpoint tests. Two external programs check inertia and cell sums. The continuous analysis requires mathematical review. No priority claim or independent approval of this release is implied.
+\end{document}

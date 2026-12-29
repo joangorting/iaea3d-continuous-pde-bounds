@@ -1,0 +1,4 @@
+name = "iaea"
+defaultTargets = ["Enclosure"]
+[[lean_lib]]
+name = "Enclosure"
