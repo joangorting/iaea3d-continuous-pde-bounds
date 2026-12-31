@@ -6,7 +6,7 @@
 \definecolor{rust}{RGB}{161,65,21}
 \definecolor{pale}{RGB}{221,238,238}
 \hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,pdfauthor={Anders Houlberg},
-pdftitle={Continuous eigenvalue bounds for ANL-7416 Problem 11-A1}}
+pdftitle={Continuous eigenvalue bounds and quantitative Robin shift for ANL-7416 Problem 11-A1}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \setlength{\abovedisplayskip}{8pt}
@@ -26,19 +26,19 @@ pdftitle={Continuous eigenvalue bounds for ANL-7416 Problem 11-A1}}
 \linespread{1.075}
 \raggedbottom
 \begin{document}
-\head{AINDERS MATH LAB\qquad 1.0.0}
-{\raggedright\huge\bfseries\color{ink}Continuous eigenvalue bounds for the three-dimensional IAEA PWR\par}
+\head{AINDERS MATH LAB\qquad 2.0.0}
+{\raggedright\huge\bfseries\color{ink}Continuous eigenvalue bounds and quantitative Robin shift for the three-dimensional IAEA PWR\par}
 \medskip
 \textbf{Anders Houlberg}\qquad
 \href{https://orcid.org/0009-0001-5943-3957}{0009-0001-5943-3957}\qquad
 \href{mailto:anders@ainders.dk}{anders@ainders.dk}
 
 \subhead{Abstract}
-We enclose the principal multiplication factor of the continuous two-group diffusion problem in ANL-7416, BSS-11-A1. For the printed finite-difference coefficient interpreted as a Robin law, the interval has width 2.01779 pcm. A second reading, based on zero incoming partial current, gives 2.03792 pcm. The enclosures overlap. A comparison of the primal and adjoint equations nevertheless orders the two radii strictly.
+We enclose the principal multiplication factor of the continuous two-group diffusion problem in ANL-7416, BSS-11-A1. For the printed finite-difference coefficient $\gamma=0.4692$ interpreted as a Robin law, the certified interval has width $2.01779$~pcm; a second reading, $\gamma=1/2$ from zero incoming partial current, gives $2.03792$~pcm. Although the two enclosures overlap by $1.60265$~pcm, reserving the fast-group Robin boundary energy in the auxiliary coercivity certificate yields direct boundary-trace error bounds and proves the quantitative continuous-PDE shift $k(0.4692)-k(1/2) > 1.517073\times 10^{-6} = 0.1517073\text{ pcm} > 0.15\text{ pcm}$ without mesh refinement or separation of the eigenvalue intervals.
 
-An integer inertia bound on a single moment kernel controls the complement of the trial field. Equilibrated fluxes for four continuous trial functions bound a scalar Schur equation. The proof uses no extrapolation in the mesh size and assumes no spectral gap.
+An integer inertia bound on a single moment kernel controls the complement of the trial field while reserving the fast-group boundary energy. Equilibrated fluxes for four continuous trial functions bound a scalar Schur equation, and two independent exact boundary integrators enclose the cross-law trace inner product. The proof uses no extrapolation in the mesh size and assumes no spectral gap.
 
-\subhead{The two enclosures}
+\subhead{The two enclosures and quantitative shift}
 Each row gives strict lower and upper bounds. The primary law is $\gamma=0.4692$. Here one pcm denotes $10^{-5}$ in absolute $k$, and the cell dimensions in cm are $(10,10,20)/n$.
 \begin{center}
 \begin{tabular}{rrrrr}
@@ -55,20 +55,20 @@ $\gamma$ & $n$ & Lower & Upper & Width (pcm)\\
 \end{center}
 \begin{center}
 \setlength{\unitlength}{1pt}
-\begin{picture}(418,85)
-\put(3,62){\small $\gamma=0.4692$}
-\put(3,39){\small $\gamma=1/2$}
-\put(197.7,60){\color{sea}\rule{201.779pt}{8pt}}
-\put(154.173,37){\color{rust}\rule{203.792pt}{8pt}}
-\put(106,24){\line(1,0){300}}
-\multiput(106,20)(100,0){4}{\line(0,1){4}}
-\put(106,9){\makebox(0,0){\small 1.029055}}
-\put(206,9){\makebox(0,0){\small 1.029065}}
-\put(306,9){\makebox(0,0){\small 1.029075}}
-\put(406,9){\makebox(0,0){\small 1.029085}}
+\begin{picture}(418,70)
+\put(3,51){\small $\gamma=0.4692$}
+\put(3,30){\small $\gamma=1/2$}
+\put(197.7,49){\color{sea}\rule{201.779pt}{8pt}}
+\put(154.173,28){\color{rust}\rule{203.792pt}{8pt}}
+\put(106,18){\line(1,0){300}}
+\multiput(106,14)(100,0){4}{\line(0,1){4}}
+\put(106,5){\makebox(0,0){\small 1.029055}}
+\put(206,5){\makebox(0,0){\small 1.029065}}
+\put(306,5){\makebox(0,0){\small 1.029075}}
+\put(406,5){\makebox(0,0){\small 1.029085}}
 \end{picture}
 
-{\small Fine intervals on a common $k$ axis. Their intersection spans 1.60265 pcm.}
+{\small Fine intervals on a common $k$ axis (intersection $1.60265$~pcm), with certified shift $k(0.4692)-k(1/2)>0.1517073$~pcm.}
 \end{center}
 The observed reductions in width exceed $12.53$ and $12.46$, respectively. Both comparisons use the same coercivity threshold $k_0=1.021$. Neither reduction is invoked to predict an error on another mesh.
 
@@ -112,19 +112,24 @@ Reflect on the two coordinate planes. On all other faces $\Gamma$, including ste
 \subhead{Energy space}
 Use the exchange-invariant subspace $V$ of real $H^1$ on the quarter. With all volume integrals over that quarter, set
 \[
- A(u,v)=\int (D_1\nabla u\cdot\nabla v+a uv)+\gamma\int_\Gamma uv,
- \qquad B=A\big|_{D_1,a\,\mapsto\,D_2,b}.
+ A_\gamma(u,v)=\int (D_1\nabla u\cdot\nabla v+a uv)+\gamma\int_\Gamma uv,
+ \qquad B_\gamma=A_\gamma\big|_{D_1,a\,\mapsto\,D_2,b},
 \]
-The trace theorem and positive coefficients give bounded coercive forms. Lax--Milgram gives the solution operators. The weak equations $kAx=Fy$, $By=Sx$ lead to $K=A^{-1}FB^{-1}S$ on invariant $L^2$. Rellich gives compactness and testing with negative parts gives positivity. Our target is the spectral radius of the corresponding full-core operator.
+and write $A_0[u]=\int(D_1|\nabla u|^2+au^2)$ for the volume-only fast energy. The trace theorem and positive coefficients give bounded coercive forms. Lax--Milgram gives the solution operators. The weak equations $kAx=Fy$, $By=Sx$ lead to $K=A^{-1}FB^{-1}S$ on invariant $L^2$. Rellich gives compactness and testing with negative parts gives positivity. Our target is the spectral radius of the corresponding full-core operator.
 
-\sheet{02\quad COERCIVITY}{Counting negative directions}
-Let $T$ be the fuel, $m(u)=\int_Tu$ and $W=\ker m$. Write $A[u]=A(u,u)$ and
+\sheet{02\quad COERCIVITY}{Reserving boundary energy}
+Let $T$ be the fuel, $m(u)=\int_Tu$ and $W=\ker m$. Write $A_\gamma[u]=A_\gamma(u,u)$ and
 \[
- b_k(u,v)=kA(u,v)-(Fv,B^{-1}Su).
+ b_{k,\gamma}(u,v)=kA_\gamma(u,v)-(Fv,B_\gamma^{-1}Su).
 \]
-We require $b_k(u,u)\ge(k-k_0)A[u]$ on $W$. Put $C,E=(F/\tau\pm\tau S)/2$ in that order, with $\tau=5/2$. Symmetry of $B^{-1}$ and square completion express $b_{k_0}(u,u)$ as the infimum in $w$ of the supremum in $Z$ of
+We prove the strengthened reserved-boundary-energy coercivity bound
 \[
- k_0 A[u]+B[w]-2(Cu,w)+2(Eu,Z)-B[Z].
+ b_{k,\gamma}(u,u)\ge(k-k_0)A_\gamma[u]+k_0\gamma\|\operatorname{Tr}u\|_{L^2(\Gamma)}^2
+ \qquad\text{for }u\in W.
+\]
+Put $C,E=(F/\tau\pm\tau S)/2$ in that order, with $\tau=5/2$. Because $k_0\gamma\int_\Gamma u^2$ does not depend on $w$ or $Z$, symmetry of $B_\gamma^{-1}$ and square completion express $b_{k_0,\gamma}(u,u)-k_0\gamma\int_\Gamma u^2$ as the infimum in $w$ of the supremum in $Z$ of
+\[
+ k_0 A_0[u]+B_\gamma[w]-2(Cu,w)+2(Eu,Z)-B_\gamma[Z].
 \]
 Restricting $Z$ to conforming invariant trilinears lowers this supremum.
 
@@ -134,16 +139,15 @@ On a box write $v_0$ for the mean, $\Delta_i$ for the high minus low face mean a
 For $(D,L)=(k_0D_1,d+\eta)$ or $(D_2,e)$ the directional contribution per unit volume is bounded below by
 \[
  \frac{D}{h_i^2}\Delta_i^2+
- \left(\frac{D}{h_i^2}-\frac{L}{9.869}\right)
- \left[3J_i^2+5(\Delta_i-6M_i)^2\right].
+ (D/h_i^2-L/9.869)\,[3J_i^2+5(\Delta_i-6M_i)^2].
 \]
-Indeed, compare the projection error with the variance after subtracting $\sum_i\Delta_i P_1(s_i)/2$. Box Poincaré with $\pi^2>9.869$ then charges only the nonconstant derivative. Integration by parts against $P_0,P_1,P_2$ gives the three moments in the formula. Use face Jensen for positive Robin energies and keep the negative $Z$ energy exactly.
+Indeed, compare the projection error with the variance after subtracting $\sum_i\Delta_i P_1(s_i)/2$. Box Poincar\'e with $\pi^2>9.869$ then charges only the nonconstant derivative. Integration by parts against $P_0,P_1,P_2$ gives the three moments in the formula. Omit only the fast-group Robin face term $k_0\gamma u_{\mathrm{face}}^2$ from the auxiliary form; retain face Jensen for the thermal Robin energy $\gamma w_{\mathrm{face}}^2$ and keep the negative $Z$ boundary energy exactly.
 
 \subhead{The single border}
-Add $2\lambda m(u)/400000$. The six local moments condense by positive pivots. On restoring them, maximizing in $Z$ splits off 89,012 negative directions. A shear of $\lambda$ isolates one hyperbolic plane, leaving the restriction to $m=0$. An upper count of 89,013 forces that restriction to be nonnegative and proves the required estimate. The two low radial faces on diagonal cells remain distinct. This enlarges the tested space while admitting all true symmetric means.
+Add $2\lambda m(u)/400000$. The six local moments condense by positive pivots. On restoring them, maximizing in $Z$ splits off 89,012 negative directions. A shear of $\lambda$ isolates one hyperbolic plane, leaving the restriction to $m=0$. An upper count of 89,013 forces $b_{k_0,\gamma}(u,u)-k_0\gamma\int_\Gamma u^2\ge0$ on $W$; restoring $k_0\gamma\int_\Gamma u^2$ and adding $(k-k_0)A_\gamma[u]$ proves the strengthened coercivity bound (and in particular $b_{k,\gamma}(u,u)\ge(k-k_0)A_\gamma[u]$). The two low radial faces on diagonal cells remain distinct, enlarging the tested space while admitting all symmetric means.
 
 \sheet{03\quad CERTIFICATES}{From boxes to dual residuals}
-The count uses boxes of sides $(10/3,10/3,5)$ cm. Both implementations have 83,904 cell orbits and 770,205 active coordinates. Flooring each scaled 23 by 23 volume or face block and deducting 23 diagonal units gives a lower form by the absolute row sum bound. Congruence preserves the comparison under assembly.
+The reserved-energy inertia count uses boxes of sides $(10/3,10/3,5)$ cm. Both implementations have 83,904 cell orbits and 770,205 active coordinates. Flooring each scaled 23 by 23 volume or face block and deducting 23 diagonal units gives a lower form by the absolute row sum bound. Congruence preserves the comparison under assembly.
 
 At each pivot the trailing rank-one update has entry error below one unit in A and two in B. Subtract that allowance times the trailing dimension on the diagonal. The resulting Schur form is lower for either pivot sign. Thus the accumulated negative count bounds the exact index above. The companion proof details the binary64 integer range checks for A and fixed-point floor bounds for B.
 \begin{center}
@@ -151,12 +155,12 @@ At each pivot the trailing rank-one update has entry error below one unit in A a
 \toprule
 Verifier & Scale & Final pivot, $0.4692$ & Final pivot, $1/2$\\
 \midrule
-A & $2^{36}$ & 4585511666 & 4592037838\\
-B & $2^{41}$ & 159933652114 & 160139352249\\
+A & $2^{36}$ & 4186884278 & 4186018000\\
+B & $2^{41}$ & 147636636947 & 147610415738\\
 \bottomrule
 \end{tabular}
 \end{center}
-All four runs give 89,013 negatives. The two implementations use different orders, so only the signs of the final pivots need agree.
+All four reserved-boundary-energy runs give 89,013 negatives with strictly positive final border pivots. The two implementations use different orders, so only the signs of the final pivots need agree.
 
 \subhead{Flux construction}
 Take exchange-symmetric continuous tensor quadratics $x,p,y,q$ and centre $c$. For the four residuals
@@ -196,22 +200,29 @@ Since $b_k(x,e)\le-D\|e\|_A^2$, square completion bounds $-\sigma b_k(e,p)$ abov
 \[
  0<d<g,\qquad 4(g+\sigma d)(dM+\sigma H-tv)>(N_\sigma+dL_\sigma)^2.
 \]
-Thus $\sigma J(c+\sigma d)>0$. For the positive sign both linear and quadratic coefficients of the margin are positive. No larger real root exists. Continuity supplies an interior root.
+Thus $\sigma J(c+\sigma d)>0$. For the positive sign both linear and quadratic coefficients of the margin are positive. No larger real root exists. Continuity supplies an interior root. The interior positive root makes the spectral radius positive; Krein--Rutman and symmetry averaging enclose the full-core spectral radius inside each interval.
 
-\sheet{05\quad COMPARISON}{From a real root to strict ordering}
-The interior positive root makes the spectral radius positive. Krein--Rutman gives a nonnegative eigenvector at the real radius. The sign and exclusion tests therefore enclose it. Even extension across the two axes and averaging test functions give a full-core weak solution. Conversely the full-core positive compact operator has a nonnegative Perron vector. Its average under reflections and exchange cannot vanish and gives the same radius in the invariant problem.
+\sheet{05\quad SHIFT}{Quantitative Robin shift without mesh separation}
+Set $\gamma=0.4692$ and $\gamma'=1/2$, so $\gamma'-\gamma=77/2500>0$. Let $(x'_*,y'_*)$ be a nonnegative Perron pair at $k'=k(\gamma')$. At $\gamma$, take a nonnegative eigenvector $h$ of $K_\gamma^*$ at $k=k(\gamma)$ and set $p_*=A_\gamma^{-1}h$, $q_*=B_\gamma^{-1}Fp_*$, so $kA_\gamma p_*=Sq_*$ and $B_\gamma q_*=Fp_*$. Testing across the two systems gives
+\[
+ k-k'=(\gamma'-\gamma)\frac{\int_\Gamma(k'x'_*p_*+y'_*q_*)}{A_\gamma(x'_*,p_*)}.
+\]
+Weak Harnack on the connected quarter prism gives strict interior positivity a.e.\ for all four fields, so $m(x'_*)>0$, $m(p_*)>0$, and $A_\gamma(x'_*,p_*)=(h,x'_*)>0$. Truncation passes nonnegativity to traces, hence $\int_\Gamma y'_*q_*\ge0$.
 
-\subhead{An identity independent of resolution}
-Let $\gamma'>\gamma$, with Perron pair $(x',y')$ at $k'=k_{\gamma'}$. At $\gamma$ take a nonnegative eigenvector $h$ of $K^*$ at $k=k_\gamma$. Put $p=A^{-1}h$, $q=B^{-1}Fp$. Then $kAp=Sq$. Testing across the two systems gives
+\subhead{Direct boundary-trace bounds and two-ball inner product}
+Rescale the positive Perron pairs to match the fine ($n=16$) trial fuel moments $m(x')$ at $\gamma'=1/2$ and $m(p)$ at $\gamma=0.4692$, so $e_x=x'_*-x',\,e_p=p_*-p\in W$. With $R',P,L_{x'},L_p$ defined in \texttt{PROOF.md}, set $R'_{\mathrm{tot}}=R'+\max(c'-k'_{\mathrm{lo}},k'_{\mathrm{hi}}-c')L_{x'}\le 0.085188$ and $P_{\mathrm{tot}}=P+\max(c-k_{\mathrm{lo}},k_{\mathrm{hi}}-c)L_p\le 0.081191$. Reserved coercivity gives $(k'_{\mathrm{lo}}-k_0)\|e_x\|_{A_{\gamma'}}^2+k_0\gamma'\|\operatorname{Tr}e_x\|^2\le R'_{\mathrm{tot}}\|e_x\|_{A_{\gamma'}}$ (and likewise for $e_p$); completing the square ($au^2+bt^2\le Ru\implies u\le R/a,\,4abt^2\le R^2$) yields the rounded bounds
 \[
- kA(x',p)=(Sx',q)=B'(y',q)=(Fp,y')+(\gamma'-\gamma)\int_\Gamma y'q.
+ \|e_x\|_{A_{\gamma'}}\le 10.5694,\quad \|e_p\|_{A_\gamma}\le 10.0681,\quad
+ \|\operatorname{Tr}e_x\|\le 0.664026,\quad \|\operatorname{Tr}e_p\|\le 0.653136.
 \]
-Since $(Fp,y')=k'A'(x',p)$,
+Subsequent substitutions use the full outward-rounded fifth-row values in \texttt{bounds.tsv}. For $\|e_1\|\le r_1$, $\|e_2\|\le r_2$ and any $\theta>0$, Cauchy--Schwarz and $(\|u+e_1\|-\theta)^2\ge0$ give
 \[
- \boxed{\displaystyle k-k'=(\gamma'-\gamma)
- \frac{\int_\Gamma(k'x'p+y'q)}{A_\gamma(x',p)}>0.}
+ \langle u+e_1,v+e_2\rangle \ge \langle u,v\rangle - \frac{r_2}{2\theta}(\|u\|^2+r_1^2+\theta^2) - r_1\Bigl\|v-\frac{r_2}{\theta}u\Bigr\|.
 \]
-Indeed, nonnegative nonzero fast fields are strictly positive in the interior by weak Harnack and connectedness. Both thermal sources are nonzero and the same argument applies. The denominator equals $(h,x')>0$. Traces are nonnegative by truncation. On an open disk inside the bottom reflector face, constant coefficients and flat Robin data give smoothness by local boundary regularity and iteration. At a boundary zero, Hopf's lemma on an interior tangent ball forces a strictly negative outward derivative, contradicting the Robin condition. This positive patch suffices. No lower bound on the size of the shift is claimed.
+Both independent integrators (modal Legendre in A, tensor $Q_2$ nodal mass in B) evaluate $\int_\Gamma x'p=5.184904167704619\ldots$ identically as exact rationals over all $288,768$ exposed faces and match the single-law trace norms. At $\theta=3/4$, $\int_\Gamma x'_*p_*\ge 2.2760207817660502$. Since $\gamma<\gamma'$, $A_\gamma[x'_*]\le A_{\gamma'}[x'_*]$, giving $A_\gamma(x'_*,p_*)\le(\|x'\|_{A_{\gamma'}}+\|e_x\|_{A_{\gamma'}})(\|p\|_{A_\gamma}+\|e_p\|_{A_\gamma})\le 47551.146630675741$. Combining all outward-rounded bounds (reproduced by A, enclosed in 256-bit Arb by B, and checked in cleared-integer form by Lean~4) yields
+\[
+ \boxed{\displaystyle k(0.4692)-k(1/2) > 1.517073\times 10^{-6} = 0.1517073\text{ pcm} > 0.15\text{ pcm}.}
+\]
 
 \subhead{Reading the benchmark values}
 ANL-7416 Supplement 2 (1977), pp.~277--280, 283, and 285, gives the geometry, constants, and VENTURE extrapolated value $1.02903$~\cite{anl7416}, which lies below both fine intervals; no boundary-law attribution or correction of VENTURE is claimed. Published nodal and finite-element comparisons in Mendes, Paix\~ao, and Vellozo (Table~2)~\cite{mendes} include ARROTA and NESTLE at $1.02899$ and IQSBOX at $1.02911$; some other rows in the same table lie outside that span. Soliman (COMSOL~5.2, p.~3)~\cite{soliman} reports $1.02934$, and the Seamplex FeenoX 3D IAEA example ($\gamma=0.4692$)~\cite{feenox} reports $1.02918$ (quarter-core) and $1.02912$ (eighth-core). A 2026 \textit{Frontiers in Energy Research} study by Hu et~al.~\cite{frontiers2026} reports $1.02896692$ for its final PINN stage (Table~6; Table~7 prints $1.0289669$ and a $3.67$~pcm difference) and $1.0290036$ for same-mesh $Q_1$ FEM (Section~3.3). Related mathematical work on two-sided eigenvalue bounds and guaranteed diffusion error estimation appears in Reister~\cite{reister}, Ciarlet, Do, and Madiot~\cite{ciarlet}, and Conjungo Taumhas et~al.~\cite{conjungo}. Code versions, boundary treatments, and discretization errors across external studies have not been reconciled here; see \texttt{PRIOR\_ART.md} for scope and provenance.
@@ -250,5 +261,5 @@ Yonah Conjungo~Taumhas, Genevi\`eve Dusson, Virginie Ehrlacher, Tony Leli\`evre,
 
 \medskip
 \paragraph{Author and AI-Use Disclosure.}
-Anders Houlberg is the sole author. AI assistance included proof development, coding, tests and drafting. Lean checks algebra and finite endpoint tests. Two external programs check inertia and cell sums. The continuous analysis requires mathematical review. No priority claim or independent approval of this release is implied.
+Anders Houlberg is the sole author. AI assistance included proof development, coding, tests and drafting. Lean checks cleared-integer algebra, finite endpoint and shift tests, and their integer joining theorem. Two external programs check reserved-energy inertia, cell sums and cross-law boundary integrals. The real-variable passage and continuous analysis require mathematical review. No priority claim or independent approval of this release is implied.
 \end{document}

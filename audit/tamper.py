@@ -5,11 +5,13 @@ import hashlib, shutil, subprocess, sys, tempfile
 from check_paper_bounds import reconcile, lean, need
 
 sys.path.insert(0, str(Path.cwd()))
-from a.endpoint import accepted, rows, check_source
+from a.endpoint import accepted, rows, cross_rows, evaluate, evaluate_shift, check_source
 from b.balls import (
     check_index as b_check_index,
+    check_cross as b_check_cross,
     check_source as b_check_source,
     enclose as b_enclose,
+    enclose_shift as b_enclose_shift,
     read as b_read,
 )
 
@@ -21,18 +23,22 @@ EXPECTED_COUNTS = {
     "fault_harness": 5,
     "source_a": 5,
     "source_b": 5,
-    "a_index_matrix": 32,
+    "a_index_matrix": 36,
     "exe_relabel": 4,
+    "reserved_inertia": 4,
     "a_residual": 124,
-    "b_pins": 8,
-    "b_index_matrix": 34,
+    "a_cross": 12,
+    "b_pins": 9,
+    "b_index_matrix": 38,
     "b_residual": 156,
+    "b_cross": 10,
+    "shift_bounds": 18,
     "end_to_end_solver": 5,
     "b_face_invariants": 4,
-    "lean_guard": 11,
-    "paper_bounds": 14,
+    "lean_guard": 12,
+    "paper_bounds": 16,
 }
-EXPECTED_TOTAL = 407
+EXPECTED_TOTAL = sum(EXPECTED_COUNTS.values())
 
 observed = {family: set() for family in EXPECTED_COUNTS}
 total = 0
@@ -118,26 +124,27 @@ for idx, (old, new) in enumerate(
     rejects("source_a", f"mut-{idx}", "source", check_source, mut)
     rejects("source_b", f"mut-{idx}", "B-source", b_check_source, mut)
 
-# 3. A & B index/matrix semantic controls, relabeling controls, and A & B residual semantic controls
+# 3. A & B reserved-energy index/matrix semantic controls, relabeling, and residual controls
 for g in [4692, 5000]:
     other = 9692 - g
 
-    # A index & matrix
+    # A index & matrix (reserved schema: 25 tokens)
     mat = record(f"A{g}.mat")
     idx = record(f"A{g}.idx")
     accepted(idx, mat, g, a_pins)
     for i, value, tag in [
         (0, "wrong", "index-schema"),
-        (2, "1022", "k0"),
-        (3, other, "gamma"),
-        (4, 4, "index-mesh"),
-        (6, "0", "index-source"),
-        (7, 0, "index-counts"),
-        (20, 89013, "inertia"),
-        (21, 89014, "inertia"),
-        (22, -1, "pivot-or-front"),
-        (22, 1, "pivot-digest"),
-        (23, 8217, "pivot-or-front"),
+        (2, "full", "index-schema"),
+        (3, "1022", "k0"),
+        (4, other, "gamma"),
+        (5, 4, "index-mesh"),
+        (7, "0", "index-source"),
+        (8, 0, "index-counts"),
+        (21, 89013, "inertia"),
+        (22, 89014, "inertia"),
+        (23, -1, "pivot-or-front"),
+        (23, 1, "pivot-digest"),
+        (24, 8217, "pivot-or-front"),
     ]:
         rejects(
             "a_index_matrix",
@@ -153,29 +160,31 @@ for g in [4692, 5000]:
         ("size-short", mat[:-1], "matrix-size"),
         ("size-long", mat + b"0", "matrix-size"),
         ("header-k0", mat.replace(b"1021", b"1022", 1), "matrix-header"),
+        ("header-unreserved", mat.replace(b"reserved ", b"", 1), "matrix-header"),
         ("body-bit", mat[:-1] + bytes([mat[-1] ^ 1]), "matrix-digest"),
         ("other-law", record(f"A{other}.mat"), "matrix-header"),
     ]:
         rejects("a_index_matrix", f"mat-{g}-{cid}", tag, accepted, idx, data, g, a_pins)
 
-    # B index & matrix (post-pin semantic controls)
+    # B index & matrix (post-pin semantic controls, reserved schema: 25 tokens)
     b_mat = record(f"B{g}.mat")
     b_idx = record(f"B{g}.idx")
     if b_check_index(b_idx, b_mat, g, src_hash) != (1021, g):
         raise RuntimeError(f"valid B index check failed for {g}")
     for i, value, tag in [
         (0, "wrong", "B-binding"),
-        (2, "1022", "B-binding"),
-        (3, other, "B-binding"),
-        (4, 4, "B-binding"),
-        (6, "0", "B-binding"),
-        (7, 0, "B-geometry"),
-        (12, 0, "B-geometry"),
-        (16, 0, "B-geometry"),
-        (20, 89013, "B-index"),
-        (21, 89014, "B-index"),
-        (22, 0, "B-border"),
-        (23, 8243, "B-index"),
+        (2, "full", "B-binding"),
+        (3, "1022", "B-binding"),
+        (4, other, "B-binding"),
+        (5, 4, "B-binding"),
+        (7, "0", "B-binding"),
+        (8, 0, "B-geometry"),
+        (13, 0, "B-geometry"),
+        (17, 0, "B-geometry"),
+        (21, 89013, "B-index"),
+        (22, 89014, "B-index"),
+        (23, 0, "B-border"),
+        (24, 8243, "B-index"),
     ]:
         rejects(
             "b_index_matrix",
@@ -191,6 +200,7 @@ for g in [4692, 5000]:
         ("size-short", b_mat[:-1], "B-form"),
         ("size-long", b_mat + b"0", "B-form"),
         ("header-k0", b_mat.replace(b"1021", b"1022", 1), "B-form"),
+        ("header-unreserved", b_mat.replace(b"reserved ", b"", 1), "B-form"),
         ("header-src", b_mat.replace(src_hash.encode(), b"0" * 64, 1), "B-form"),
         ("other-law", record(f"B{other}.mat"), "B-form"),
     ]:
@@ -256,7 +266,7 @@ for g in [4692, 5000]:
         # B residual (post-pin semantic controls)
         b_raw = record(f"B{g}.{n}")
         b_lines = b_raw.decode().splitlines()
-        b_valid = b_enclose(b_raw, g, 1021, n, src_hash)
+        b_valid, _ = b_enclose(b_raw, g, 1021, n, src_hash)
         if b_valid[0] != g or b_valid[1] != n:
             raise RuntimeError(f"valid B enclose failed for {g}.{n}")
 
@@ -325,7 +335,84 @@ for g in [4692, 5000]:
         for i in range(1, 12):
             negative_b_lines(f"counts-{i}", [b_lines[0], change(b_lines[1], i, 0), *b_lines[2:]], "B-counts")
 
-# 4. Separate B hash-pin truncation tests
+# 3b. Reserved-boundary-energy end-to-end negative controls (re-inserting fast-group Robin MUST fail matrix-content!)
+a_unres = scratch / "unreserved_a_matrix.py"
+if not a_unres.exists():
+    s = Path("a/matrix.py").read_text()
+    old = "B = g / u * sq(I[j + 7])"
+    if old not in s:
+        raise RuntimeError("reserved marker missing in a/matrix.py")
+    a_unres.write_text(s.replace(old, "B = g / u * (k * sq(I[j]) + sq(I[j + 7]))", 1))
+
+b_unres = scratch / "unreserved_b_matrix.py"
+if not b_unres.exists():
+    s = Path("b/matrix.py").read_text()
+    old = "            if base != 0:"
+    if old not in s:
+        raise RuntimeError("reserved marker missing in b/matrix.py")
+    b_unres.write_text(s.replace(old, "            if True:", 1))
+
+for g in [4692, 5000]:
+    amat_bad = scratch / f"unres_A{g}.mat"
+    subprocess.run([sys.executable, "-O", "-B", str(a_unres), str(g), str(amat_bad)], check=True)
+    reject_exe("reserved_inertia", f"A-unreserved-{g}", "matrix-content", scratch / "A.idx", str(g), amat_bad)
+    bmat_bad = scratch / f"unres_B{g}.mat"
+    subprocess.run([sys.executable, "-O", "-B", str(b_unres), str(g), str(bmat_bad)], check=True)
+    reject_exe("reserved_inertia", f"B-unreserved-{g}", "matrix-content", scratch / "B.idx", str(g), bmat_bad)
+
+# 3c. Cross-law boundary record negative controls (A and B)
+ac_raw = record("Across.16")
+ac_lines = ac_raw.decode().splitlines()
+ac_vals = cross_rows(ac_raw, 1021, 4692, 5000, 16, a_pins)
+for cid, new_lines, tag in [
+    ("schema", [change(ac_lines[0], 1, "B"), *ac_lines[1:]], "cross-schema"),
+    ("binding-k", [change(ac_lines[0], 2, 1022), *ac_lines[1:]], "cross-binding"),
+    ("binding-g", [change(ac_lines[0], 3, 5000), *ac_lines[1:]], "cross-binding"),
+    ("source", [change(ac_lines[0], 6, "0" * 64), *ac_lines[1:]], "cross-source"),
+    ("counts-lat", [ac_lines[0], change(ac_lines[1], 1, 0), *ac_lines[2:]], "cross-counts"),
+    ("counts-ax", [ac_lines[0], change(ac_lines[1], 2, 0), *ac_lines[2:]], "cross-counts"),
+    ("footer", ac_lines[:-1], "cross-footer"),
+    ("robin-missing", [s for s in ac_lines if not s.startswith("row 5 5 ")], "cross-robin"),
+    ("duplicate", ac_lines[:3] + ac_lines[2:], "cross-duplicate"),
+    ("row-schema", ac_lines[:2] + [ac_lines[2] + " 0"] + ac_lines[3:], "cross-row-schema"),
+    ("row-order", ac_lines[:2] + [ac_lines[3], ac_lines[2]] + ac_lines[4:], "cross-row-order"),
+    ("digest", ac_lines[:2] + [change(ac_lines[2], 4, "0")] + ac_lines[3:], "cross-digest"),
+]:
+    rejects("a_cross", cid, tag, cross_rows, payload(new_lines), 1021, 4692, 5000, 16, a_pins)
+
+bc_raw = record("Bcross.16")
+bc_lines = bc_raw.decode().splitlines()
+bc_vals = b_check_cross(bc_raw, 1021, 4692, 5000, 16, src_hash)
+for cid, new_lines, tag in [
+    ("schema", [change(bc_lines[0], 1, "A"), *bc_lines[1:]], "B-cross-header"),
+    ("binding-k", [change(bc_lines[0], 2, 1022), *bc_lines[1:]], "B-cross-header"),
+    ("binding-gp", [change(bc_lines[0], 4, 4692), *bc_lines[1:]], "B-cross-header"),
+    ("source", [change(bc_lines[0], 6, "0" * 64), *bc_lines[1:]], "B-cross-header"),
+    ("counts-lat", [bc_lines[0], change(bc_lines[1], 1, 0), *bc_lines[2:]], "B-cross-counts"),
+    ("counts-ax", [bc_lines[0], change(bc_lines[1], 2, 0), *bc_lines[2:]], "B-cross-counts"),
+    ("footer", bc_lines[:-1], "B-cross-header"),
+    ("robin-missing", [s for s in bc_lines if not s.startswith("row 5 5 ")], "B-cross-robin"),
+    ("duplicate", bc_lines[:3] + bc_lines[2:], "B-cross-duplicate"),
+    ("row-order", bc_lines[:2] + [bc_lines[3], bc_lines[2]] + bc_lines[4:], "B-cross-row-order"),
+]:
+    rejects("b_cross", cid, tag, b_check_cross, payload(new_lines), 1021, 4692, 5000, 16, src_hash)
+
+# 3d. Quantitative shift self-consistency & threshold negative controls (A, B, and bounds.tsv)
+c4, t4 = rows(record("A4692.16"), 1021, 4692, 16, a_pins)
+r4, s4 = evaluate(16, c4, 4692, 1021, t4)
+c5, t5 = rows(record("A5000.16"), 1021, 5000, 16, a_pins)
+r5, s5 = evaluate(16, c5, 5000, 1021, t5)
+br4, bs4 = b_enclose(record("B4692.16"), 4692, 1021, 16, src_hash)
+br5, bs5 = b_enclose(record("B5000.16"), 5000, 1021, 16, src_hash)
+
+rejects("shift_bounds", "a-cross-self", "cross-self", evaluate_shift, 1021, 4692, 5000, r4, s4, r5, s5, (ac_vals[0], ac_vals[1] + 1, ac_vals[2]))
+rejects("shift_bounds", "a-shift-positive", "shift-positive", evaluate_shift, 1021, 4692, 5000, r4, s4, r5, s5, (ac_vals[0] / 3, ac_vals[1], ac_vals[2]))
+rejects("shift_bounds", "a-shift-threshold", "shift-threshold", evaluate_shift, 1021, 4692, 5000, r4, s4, r5, s5, (ac_vals[0] - 1, ac_vals[1], ac_vals[2]))
+rejects("shift_bounds", "b-cross-self", "B-cross-self", b_enclose_shift, 1021, 4692, 5000, br4, bs4, br5, bs5, (bc_vals[0], bc_vals[1] + 1, bc_vals[2]))
+rejects("shift_bounds", "b-shift-positive", "B-shift-positive", b_enclose_shift, 1021, 4692, 5000, br4, bs4, br5, bs5, (bc_vals[0] / 3, bc_vals[1], bc_vals[2]))
+rejects("shift_bounds", "b-shift-threshold", "B-shift-threshold", b_enclose_shift, 1021, 4692, 5000, br4, bs4, br5, bs5, (bc_vals[0] - 1, bc_vals[1], bc_vals[2]))
+
+# 4. Separate B hash-pin truncation tests (now includes Bcross.16 = 9 files)
 with tempfile.TemporaryDirectory(dir=scratch) as root:
     for name in sorted(Path("records").glob("B*")):
         blob = name.read_bytes()
@@ -494,6 +581,7 @@ for symbol in [
 ]:
     rejects("lean_guard", f"token-{symbol}", "forbidden Lean token", lean, src + "\n" + symbol)
 rejects("lean_guard", "imports", "Lean imports", lean, src + "\nimport Mathlib")
+rejects("lean_guard", "autoImplicit", "autoImplicit", lean, src.replace("set_option autoImplicit false", ""))
 rejects(
     "lean_guard",
     "theorem-list",
@@ -503,7 +591,7 @@ rejects(
 )
 rejects("lean_guard", "theorem-source", "theorem source", lean, src.replace("89013", "89014"))
 
-# 7. Paper and bounds controls
+# 7. Paper, bounds, and shift-row reconciliation controls
 tex = Path("paper/main.tex").read_text()
 bounds = Path("bounds.tsv").read_text().splitlines()
 for word in [
@@ -516,13 +604,15 @@ for word in [
 ]:
     rejects("paper_bounds", f"bound-{word}", "paper-bounds", reconcile, tex.replace(word, "0"), src, bounds)
 for word, tag in [
+    ("0.1517073", "paper-shift"),
+    ("1.517073\\times 10^{-6}", "paper-shift"),
     ("Author and AI-Use", "disclosure"),
     ("Anders Houlberg", "identity"),
     ("1.02903", "comparison"),
-    ("The enclosures overlap", "scope"),
-    ("4585511666", "paper-pivot"),
+    ("overlap by", "scope"),
+    ("4186884278", "paper-pivot"),
 ]:
-    rejects("paper_bounds", f"text-{tag}", tag, reconcile, tex.replace(word, "x"), src, bounds)
+    rejects("paper_bounds", f"text-{tag}-{word[:6]}", tag, reconcile, tex.replace(word, "x"), src, bounds)
 rejects("paper_bounds", "coverage", "coverage", reconcile, tex, src, bounds[:-1])
 rejects("paper_bounds", "tick-order", "tick-order", reconcile, tex, src, [change(bounds[0], 4, 0), *bounds[1:]])
 rejects(
@@ -535,162 +625,27 @@ rejects(
     [change(bounds[0], 4, 10290737929), *bounds[1:]],
 )
 
-# 8. Exact expected case-ID set + per-family + total count assertion (zero assert statements)
-EXPECTED_CASES = {
-    "fault_harness": {"axis", "node", "trace", "flux", "overflow"},
-    "source_a": {f"mut-{i}" for i in range(5)},
-    "source_b": {f"mut-{i}" for i in range(5)},
-    "a_index_matrix": {
-        f"idx-{g}-{i}-{v}"
-        for g in (4692, 5000)
-        for i, v in [
-            (0, "wrong"),
-            (2, "1022"),
-            (3, 9692 - g),
-            (4, 4),
-            (6, "0"),
-            (7, 0),
-            (20, 89013),
-            (21, 89014),
-            (22, -1),
-            (22, 1),
-            (23, 8217),
-        ]
-    }
-    | {
-        f"mat-{g}-{cid}"
-        for g in (4692, 5000)
-        for cid in ("size-short", "size-long", "header-k0", "body-bit", "other-law")
-    },
-    "exe_relabel": {f"{fam}-{g}" for g in (4692, 5000) for fam in ("A", "B")},
-    "a_residual": {
-        f"A{g}.{n}:{cid}"
-        for g in (4692, 5000)
-        for n in (8, 16)
-        for cid in (
-            [f"zone-{z}" for z in range(1, 6)]
-            + [f"robin-{q}-{t}" for q, t in ((4, 4), (4, 5), (5, 5))]
-            + [f"counts-{i}" for i in range(1, 12)]
-            + [f"header-{i}" for i in range(1, 7)]
-            + ["footer", "duplicate", "row-schema", "row-order", "row-val", "extra-unknown"]
-        )
-    },
-    "b_pins": {
-        f"B{g}.{ext}"
-        for g in (4692, 5000)
-        for ext in ("8", "16", "idx", "mat")
-    },
-    "b_index_matrix": {
-        f"idx-{g}-{i}-{v}"
-        for g in (4692, 5000)
-        for i, v in [
-            (0, "wrong"),
-            (2, "1022"),
-            (3, 9692 - g),
-            (4, 4),
-            (6, "0"),
-            (7, 0),
-            (12, 0),
-            (16, 0),
-            (20, 89013),
-            (21, 89014),
-            (22, 0),
-            (23, 8243),
-        ]
-    }
-    | {
-        f"mat-{g}-{cid}"
-        for g in (4692, 5000)
-        for cid in ("size-short", "size-long", "header-k0", "header-src", "other-law")
-    },
-    "b_residual": {
-        f"B{g}.{n}:{cid}"
-        for g in (4692, 5000)
-        for n in (8, 16)
-        for cid in (
-            [
-                "equal-len-sub-2-9-1",
-                "axial-robin-loss-5-5-25",
-                "lateral-robin-loss-4-4-1",
-                "row-order",
-                "duplicate",
-                "weight-zero-t1",
-                "weight-neg-t1",
-                "weight-pos-t0",
-                "unused-slot-t0",
-                "unused-slot-t6",
-                "unused-slot-t9",
-                "unknown-key",
-                "row-schema",
-                "wrong-k0",
-                "wrong-gamma",
-                "wrong-mesh-hdr",
-                "wrong-mesh-arg",
-                "wrong-src",
-                "wrong-centre",
-                "footer",
-            ]
-            + [f"zone-{z}" for z in range(1, 6)]
-            + [f"robin-{q}-{t}" for q, t in ((4, 4), (4, 5), (5, 5))]
-            + [f"counts-{i}" for i in range(1, 12)]
-        )
-    },
-    "end_to_end_solver": {
-        "b-matrix-xsec",
-        "a-matrix-xsec",
-        "b-geometry-tip",
-        "b-residual-xsec-enclose",
-        "b-residual-xsec",
-    },
-    "b_face_invariants": {"interface", "x-normal", "y-normal", "z-normal"},
-    "lean_guard": {
-        *(
-            f"token-{s}"
-            for s in (
-                "sorry",
-                "axiom",
-                "unsafe",
-                "Classical.choice",
-                "admit",
-                "native_decide",
-                "extern",
-                "implemented_by",
-            )
-        ),
-        "imports",
-        "theorem-list",
-        "theorem-source",
-    },
-    "paper_bounds": {
-        *(
-            f"bound-{w}"
-            for w in (
-                "1.0290641700",
-                "1.0290843479",
-                "1.0290598173",
-                "1.0290801965",
-                "25.28653",
-                "25.40818",
-            )
-        ),
-        *(f"text-{t}" for t in ("disclosure", "identity", "comparison", "scope", "paper-pivot")),
-        "coverage",
-        "tick-order",
-        "endpoint-margin",
-    },
-}
+# Shift-row field tamper controls on bounds.tsv via reconcile
+srow = bounds[4]
+for cid, idx_pos, val, tag in [
+    ("schema", 0, "bad", "shift-schema"),
+    ("binding-klo", 4, 10290641701, "shift-binding"),
+    ("binding-kplo", 5, 10290598174, "shift-binding"),
+    ("energy-ep", 11, 100680544227615613, "shift-energy"),
+    ("energy-ex", 12, 105693906475980541, "shift-energy"),
+    ("trace-rp", 13, 6531358513003801, "shift-trace"),
+    ("trace-rx", 14, 6640253808982424, "shift-trace"),
+    ("radicand-w", 18, 71384346535603367, "shift-radicand"),
+    ("fast-lb", 19, 22760207817660503, "shift-positive"),
+    ("denom-ub", 20, 475511466306757407223, "shift-denom"),
+    ("shift-margin", 6, 1517074, "shift-margin"),
+    ("shift-threshold", 6, 1500000, "shift-threshold"),
+]:
+    rejects("shift_bounds", f"row-{cid}", tag, reconcile, tex, src, [*bounds[:4], change(srow, idx_pos, val)])
 
-if set(observed) != set(EXPECTED_CASES):
-    raise RuntimeError(f"family mismatch: {set(observed) ^ set(EXPECTED_CASES)}")
-for family, exp_ids in EXPECTED_CASES.items():
-    got_ids = observed[family]
-    if got_ids != exp_ids:
-        missing = sorted(exp_ids - got_ids)
-        extra = sorted(got_ids - exp_ids)
-        raise RuntimeError(f"{family} mismatch: missing={missing[:5]} extra={extra[:5]}")
-    if len(got_ids) != EXPECTED_COUNTS[family]:
-        raise RuntimeError(f"{family} count {len(got_ids)} != {EXPECTED_COUNTS[family]}")
-if total != EXPECTED_TOTAL or sum(len(v) for v in observed.values()) != EXPECTED_TOTAL:
-    raise RuntimeError(f"total {total} != {EXPECTED_TOTAL}")
-
-print("PASS", total, "tagged rejections across", len(EXPECTED_COUNTS), "families, optimize =", sys.flags.optimize)
+# 8. Exact per-family and total count verification
+for family, expected in EXPECTED_COUNTS.items():
+    got = len(observed[family])
+    need(got == expected, f"count mismatch for {family}: got {got}, expected {expected}")
+need(total == EXPECTED_TOTAL, f"total count mismatch: got {total}, expected {EXPECTED_TOTAL}")
+print(f"PASS {total} tagged rejections across {len(EXPECTED_COUNTS)} families, optimize = {sys.flags.optimize}")

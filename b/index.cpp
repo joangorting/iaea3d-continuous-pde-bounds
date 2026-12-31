@@ -6,7 +6,22 @@
 #endif
 #include "geometry.h"
 #include <numeric>
+#include <cstdlib>
 #include <thread>
+static int worker_count() {
+  const char *env = getenv("OMP_NUM_THREADS");
+  if (!env || !*env)
+    return 4;
+  char *end = nullptr;
+  long v = strtol(env, &end, 10);
+  if (end == env || *end != '\0')
+    return 4;
+  if (v < 1)
+    return 1;
+  if (v > 4)
+    return 4;
+  return int(v);
+}
 using namespace independent;
 using namespace std;
 using Z = int64_t;
@@ -130,12 +145,15 @@ struct Block {
           }
         }
       };
-      if (lo > 1100) {
-        thread a(update, 1, 4), b(update, 2, 4), c(update, 3, 4);
-        update(0, 4);
-        a.join();
-        b.join();
-        c.join();
+      int nt = worker_count();
+      if (lo > 1100 && nt > 1) {
+        vector<thread> pool;
+        pool.reserve(nt - 1);
+        for (int t = 1; t < nt; t++)
+          pool.emplace_back(update, t, nt);
+        update(0, nt);
+        for (auto &w : pool)
+          w.join();
       } else
         update(0, 1);
     }
@@ -234,7 +252,7 @@ int main(int argc, char **argv) {
   demand(
       f && fgets(head, 512, f) &&
           head ==
-              "matrix B 1021 " + law + " 3 4 " + src +
+              "matrix B reserved 1021 " + law + " 3 4 " + src +
                   " 34272 67968 6084 56052 468 484611 7752 4338 7752 36 81\n",
       "header");
   demand(fread(forms, sizeof(forms), 1, f) == 1 && getc(f) == EOF && !ferror(f),
@@ -244,15 +262,15 @@ int main(int argc, char **argv) {
   CC_SHA256(forms, sizeof forms, sha);
   const char *expected =
       law == "5000"
-          ? "1e822e4631d7f8d4f1c6df8a73bb5a13f279c5cb27d0a72cd9a522c6f22b95c9"
-          : "5380d415471e41023e886f8c3cde7fab3a0e3157e1a02f90e6967ae03231ba75";
+          ? "9bebab7125f88f9a083037fd0b3956c9c5d4459b5aa6853ff5701f692fb0f6ba"
+          : "2571c4d66c2692af005476acaff69506a33d004c316c5434d45f5d56d610de93";
   for (int i = 0; i < 32; i++)
     demand(sha[i] == stoi(string(expected + 2 * i, 2), nullptr, 16),
            "matrix-content");
   grid();
   Block root = build(0, tiles.size());
   demand(root.keys == List{multiplier}, "border");
-  printf("index B 1021 %s 3 4 %s 34272 67968 6084 56052 468 484611 7752 4338 "
+  printf("index B reserved 1021 %s 3 4 %s 34272 67968 6084 56052 468 484611 7752 4338 "
          "7752 36 81 %zu %d %d %d %lld %d\n",
          law.c_str(), src.c_str(), tiles.size(), total, nodes, negative,
          (long long)root.data[0], largest);

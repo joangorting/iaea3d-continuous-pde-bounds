@@ -1,9 +1,7 @@
-"""Reconcile both tables, abstract theorem targets, numerical rows and scope."""
+"""Reconcile enclosure tables, quantitative shift theorem, Lean targets, numerical rows and scope."""
 
 import hashlib
 import re
-from fractions import Fraction as Q
-from math import isqrt
 from pathlib import Path
 
 THEOREMS = [
@@ -16,6 +14,9 @@ THEOREMS = [
     "projected",
     "boxSum",
     "squareBound",
+    "reservedTraceBound",
+    "twoBallInnerProduct",
+    "shiftLowerBound",
     "signedCorrection",
     "orientedSign",
     "restrictedSchur",
@@ -26,6 +27,8 @@ THEOREMS = [
     "endpoints4692n16",
     "endpoints5000n8",
     "endpoints5000n16",
+    "shiftCert",
+    "shiftJoined",
     "refinement",
     "externalBridge",
 ]
@@ -45,25 +48,29 @@ def lean(source):
         "forbidden Lean token",
     )
     need(re.findall(r"^import (.*)$", source, re.MULTILINE) == ["Init"], "Lean imports")
+    need("set_option autoImplicit false" in source, "autoImplicit")
     need(
         re.findall(r"^theorem (\w+)", source, re.MULTILINE) == THEOREMS, "theorem list"
     )
     need(
         hashlib.sha256(source.encode()).hexdigest()
-        == "2fec1cae547c7c2d9e541a6602a0b0e67c6d3e8887bf15c9347bb6b05e5ab766",
+        == "7e1df9901cb4e260ec9853972da0a4fd6908eb4a11833d35b2467154b6b00aed",
         "theorem source",
     )
 
 
 def reconcile(tex, source, rows):
     lean(source)
-    need(len(rows) == 4, "coverage")
+    need(len(rows) == 5, "coverage")
     lines = []
-    for row, (law, n) in zip(rows, [(4692, 8), (4692, 16), (5000, 8), (5000, 16)]):
+    fine_lo = {}
+    for row, (law, n) in zip(rows[:4], [(4692, 8), (4692, 16), (5000, 8), (5000, 16)]):
         g, N, k, c, lo, hi, M, bm, um, lm, bp, up, lp = map(int, row.split())
         need((g, N) == (law, n) and k == 1021, "law-grid")
         need(k * 10**7 < lo < c < hi, "tick-order")
         need(M > 0 and min(um, lm, up, lp) > 0, "sign-data")
+        if n == 16:
+            fine_lo[g] = lo
         scale = 10**16
         gap = (c - k * 10**7) * 10**6
         for sign, d, b, u, l in [(-1, c - lo, bm, um, lm), (1, hi - c, bp, up, lp)]:
@@ -102,6 +109,93 @@ def reconcile(tex, source, rows):
                 )
             )
         )
+
+    # Reconcile 5th row: quantitative Robin shift certificate
+    sp = rows[4].split()
+    need(len(sp) == 21 and sp[0] == "shift", "shift-schema")
+    (
+        k,
+        g,
+        gp,
+        k_lo,
+        kp_lo,
+        shift_tick,
+        P_tot,
+        R_tot,
+        Ap_sqrt,
+        Ax_sqrt,
+        ep_A,
+        ex_A,
+        rp,
+        rx,
+        u2,
+        v2,
+        uv,
+        w,
+        fast_lb,
+        denom_ub,
+    ) = map(int, sp[1:])
+    need(
+        (k, g, gp) == (1021, 4692, 5000)
+        and k_lo == fine_lo[4692]
+        and kp_lo == fine_lo[5000],
+        "shift-binding",
+    )
+    S = 10**16
+    gap = k_lo - k * 10**7
+    gapp = kp_lo - k * 10**7
+    need(
+        min(
+            gap,
+            gapp,
+            P_tot,
+            R_tot,
+            Ap_sqrt,
+            Ax_sqrt,
+            ep_A,
+            ex_A,
+            rp,
+            rx,
+            u2,
+            v2,
+            uv,
+            w,
+            fast_lb,
+            denom_ub,
+        )
+        > 0,
+        "shift-positive",
+    )
+    need(P_tot * 10**10 <= ep_A * gap and R_tot * 10**10 <= ex_A * gapp, "shift-energy")
+    need(
+        P_tot * P_tot * 10**17 <= 4 * gap * k * g * rp * rp
+        and R_tot * R_tot * 10**17 <= 4 * gapp * k * gp * rx * rx,
+        "shift-trace",
+    )
+    w_rad = 9 * v2 * S * S - 24 * rp * uv * S + 16 * rp * rp * u2
+    need(0 < w_rad <= w * w * S, "shift-radicand")
+    fast_rhs = (
+        24 * uv * S * S
+        - rp * (16 * u2 * S + 16 * rx * rx + 9 * S * S)
+        - 8 * rx * w * S
+    )
+    need(24 * fast_lb * S * S <= fast_rhs, "shift-positive")
+    need((Ax_sqrt + ex_A) * (Ap_sqrt + ep_A) <= denom_ub * S, "shift-denom")
+    need(shift_tick * denom_ub * 100 < (gp - g) * kp_lo * fast_lb, "shift-margin")
+    need(shift_tick > 1500000, "shift-threshold")
+    need(
+        "theorem shiftCert :\n    shiftTest " + " ".join(sp[1:]) + " = true" in source,
+        "lean-shift-binding",
+    )
+    shift_pcm = f"{shift_tick // 10**7}.{shift_tick % 10**7:07d}"
+    shift_abs = f"{shift_tick // 10**6}.{shift_tick % 10**6:06d}"
+    need(
+        shift_pcm in tex
+        and f"{shift_abs}\\times 10^{{-6}}" in tex
+        and "0.15\\text{ pcm}" in tex,
+        "paper-shift",
+    )
+
     need(re.findall(r"^\\result.*$", tex, re.M) == lines, "paper-bounds")
     need(tex.count(r"\paragraph{Author and AI-Use Disclosure.}") == 1, "disclosure")
     for s in ["Anders Houlberg", "0009-0001-5943-3957", "anders@ainders.dk"]:
@@ -124,9 +218,10 @@ def reconcile(tex, source, rows):
     ]:
         need(s in tex, "comparison")
     for s in [
-        "The enclosures overlap",
+        "overlap by",
         "0.4692",
-        "1.60265 pcm",
+        "1.60265",
+        "0.1517073",
         "k_0=1.021",
         "89,013",
         "Two external programs",
@@ -138,7 +233,7 @@ def reconcile(tex, source, rows):
         need(tex.count(pivot) == 1, "paper-pivot")
     need(
         hashlib.sha256(tex.encode()).hexdigest()
-        == "00621798ba7e82a3ba511dbe332c262918baa7ab407d0c52fc93504a9faaa294",
+        == "a80a8fc4f2bcb5c5c81ad85f59b3fb9bf97a341f349ae819fd270df4f2208ffa",
         "paper-source",
     )
 
@@ -149,4 +244,4 @@ if __name__ == "__main__":
         Path("lean/Enclosure.lean").read_text(),
         Path("bounds.tsv").read_text().splitlines(),
     )
-    print("PASS all paper rows, Lean inputs, strict margins, scope and identity")
+    print("PASS all paper rows, shift theorem, Lean inputs, strict margins, scope and identity")

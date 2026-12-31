@@ -2,15 +2,16 @@ cff-version: 1.2.0
 message: "Please cite this release by version and manifest digest."
 title: "iaea3d-continuous-pde-bounds"
 type: software
-version: "1.0.0"
+version: "2.0.0"
 authors:
   - family-names: Houlberg
     given-names: Anders
     email: "anders@ainders.dk"
     orcid: "https://orcid.org/0009-0001-5943-3957"
 license: MIT
-abstract: "A certified continuous-PDE reference for testing two-group diffusion codes on ANL-7416 Problem 11-A1 under two Robin boundary laws."
+abstract: "Certified continuous-PDE eigenvalue enclosures and a certified quantitative boundary-law shift lower bound k(0.4692) - k(1/2) > 0.1517073 pcm (> 0.15 pcm) for ANL-7416 Problem 11-A1."
 keywords:
   - neutron diffusion
   - eigenvalue enclosures
+  - Robin boundary shift
   - computer-assisted proof

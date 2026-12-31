@@ -1,25 +1,25 @@
-# One-constraint enclosure on the stepped prism
+# One-constraint enclosure and quantitative Robin shift on the stepped prism
 
 Use the frozen quarter prism Ω and the x,y exchange invariant subspace V of real H¹(Ω). All integrals use the quarter, including both halves of a diagonal cell. Γ denotes exposed faces other than the axes. Put
 
-    A(u,v) = ∫(D1 ∇u·∇v + a uv) + γ∫Γ uv
-    B(u,v) = ∫(D2 ∇u·∇v + b uv) + γ∫Γ uv
-    b_k(u,v) = k A(u,v) − (Fv,B⁻¹Su).
+    Aγ(u,v) = ∫(D1 ∇u·∇v + a uv) + γ∫Γ uv
+    Bγ(u,v) = ∫(D2 ∇u·∇v + b uv) + γ∫Γ uv
+    b_{k,γ}(u,v) = k Aγ(u,v) − (Fv,Bγ⁻¹Su),
 
-Square brackets denote diagonal forms. The material table gives a≥.03, b≥.01, D1≥1.5, D2≥.3. The trace theorem on this connected Lipschitz prism and bounded coefficients give bounded forms. The displayed lower bounds give coercivity with H¹ constants .03 and .01. Lax–Milgram gives the inverses V′→V. The equations are kAu=Fy, By=Su. For k≠0 the weak pairs correspond exactly to eigenvectors of K=A⁻¹FB⁻¹S with y=B⁻¹Su. By Rellich K is compact on invariant L². Testing the scalar solves with the negative part gives positivity. Indeed the left pairing equals minus the energy of that part, while the right pairing is nonnegative.
+omitting the subscript γ when a single Robin law is fixed. Square brackets denote diagonal forms, and A₀[u]=∫(D1|∇u|²+a u²) denotes the volume-only fast-group energy (without the fast-group Robin boundary term). The material table gives a≥.03, b≥.01, D1≥1.5, D2≥.3. The trace theorem on this connected Lipschitz prism and bounded coefficients give bounded forms. The displayed lower bounds give coercivity with H¹ constants .03 and .01. Lax–Milgram gives the inverses V′→V. The equations are kAu=Fy, By=Su. For k≠0 the weak pairs correspond exactly to eigenvectors of K=A⁻¹FB⁻¹S with y=B⁻¹Su. By Rellich K is compact on invariant L². Testing the scalar solves with the negative part gives positivity. Indeed the left pairing equals minus the energy of that part, while the right pairing is nonnegative.
 
-The fuel set T consists of zones 1–3. Use the single functional m(u)=∫T u. Its squared L² norm is |T|=17700·340 cm³. Write W=ker m and k₀=1021/1000. We prove
+The fuel set T consists of zones 1–3. Use the single functional m(u)=∫T u. Its squared L² norm is |T|=17700·340 cm³. Write W=ker m and k₀=1021/1000. We prove the strengthened reserved-boundary-energy coercivity bound
 
-    b_k(u,u) ≥ (k−k₀) A[u]     for u∈W.
+    b_{k,γ}(u,u) ≥ (k−k₀) Aγ[u] + k₀ γ ‖Tr u‖²_{L²(Γ)}     for u∈W.
 
-The proof uses only one constraint. Exploratory two-constraint calculations are outside this certificate.
+In particular, dropping the nonnegative boundary term recovers b_{k,γ}(u,u) ≥ (k−k₀) Aγ[u] for the four eigenvalue enclosures, while retaining k₀ γ ‖Tr u‖²_{L²(Γ)} yields direct boundary-trace error bounds for the quantitative Robin shift theorem without mesh refinement. The proof uses only one constraint. Exploratory two-constraint calculations are outside this certificate.
 
-## Finite index implication
+## Finite index implication with reserved fast-group boundary energy
 
-Use τ=5/2, C=(F/τ+τS)/2, E=(F/τ−τS)/2. Symmetry of B⁻¹ gives
-(Fu,B⁻¹Su)=‖Cu‖²_B′−‖Eu‖²_B′. Completing squares gives b_k₀(u,u) as the infimum in w∈V of the supremum in Z∈V of
+Use τ=5/2, C=(F/τ+τS)/2, E=(F/τ−τS)/2. Symmetry of Bγ⁻¹ gives
+(Fu,Bγ⁻¹Su)=‖Cu‖²_{Bγ′}−‖Eu‖²_{Bγ′}. Split Aγ[u]=A₀[u]+γ‖Tr u‖²_{L²(Γ)}. Because the fast-group Robin term k₀γ‖Tr u‖²_{L²(Γ)} is independent of w and Z, completing squares gives b_{k₀,γ}(u,u) − k₀γ‖Tr u‖²_{L²(Γ)} as the infimum in w∈V of the supremum in Z∈V of
 
-    k₀A[u]+B[w]−2(Cu,w)+2(Eu,Z)−B[Z].
+    k₀A₀[u]+Bγ[w]−2(Cu,w)+2(Eu,Z)−Bγ[Z].
 
 Restrict just Z to the invariant continuous trilinears on aligned boxes. This lowers the supremum. Let hᵢ be side lengths, Vc their product, v₀ and vᵢ± cell and face averages, Δᵢv=vᵢ+−vᵢ−, Jᵢv=vᵢ++vᵢ−−2v₀. On the unit interval take shifted Legendre polynomials P₀=1, P₁=2s−1, P₂=6s²−6s+1. Integration by parts in direction i against these gives derivative moments Δᵢv, Jᵢv, Δᵢv−6 mean(P₁v), in reference coordinates. Orthogonal projection gives the lower bound
 
@@ -27,13 +27,12 @@ Restrict just Z to the invariant continuous trilinears on aligned boxes. This lo
 
 Here M=mean(P₁v) in that direction. Integration by parts extends by trace continuity and density. By Neumann cosine expansion the variance integral is ≤ Σᵢ hᵢ²/9.869 ∫cell |∂ᵢv|² since π²>9.869. In fuel take (d,e,η)=(.0034,0,.001), in reflector (.06,.0149,.04). Check (k₀a+d)(b+e)≥C² in every zone. For fluctuations about means the u,w reaction terms thus cost at most d u′²+e w′², and 2Eu′Z′≥−ηu′²−(E²/η)Z′². All mixed mean–fluctuation integrals vanish.
 
-For the actual lower form use the following strengthened comparison.
-The constant contributions are
+For the actual reserved-energy lower form use the following strengthened comparison. The constant contributions are
 
     Vc(k₀a u₀² + b w₀² − 2C u₀ w₀ + 2E u₀ Z₀)
-    + γ Σ exposed faces area (k₀ uface² + wface²).
+    + γ Σ exposed faces area wface².
 
-The boundary term follows by Jensen. Include the exact negative trilinear energy, also on the boundary. Share means of each interior face and use conforming nodes for Z. The implementation uses one representative i≥j, with multiplicity two if i>j. On i=j the x-low and y-low face variables are distinct. One is free where symmetry would identify them. Every invariant H¹ pair has admissible means in this enlarged space by setting them equal. No extra equality is needed to deduce a bound for that subset. For Z all transposed nodes coincide. In particular a diagonal box contributes its entire volume exactly once.
+Notice that only the fast-group Robin face term k₀γ area uface² is omitted from the auxiliary certificate; the thermal Robin term γ area wface² (by Jensen) and the exact negative trilinear boundary energy −γ∫_face Z² remain unchanged. The fast-group face means on exposed faces remain coupled through the interior gradient terms. Share means of each interior face and use conforming nodes for Z. The implementation uses one representative i≥j, with multiplicity two if i>j. On i=j the x-low and y-low face variables are distinct. One is free where symmetry would identify them. Every invariant H¹ pair has admissible means in this enlarged space by setting them equal. No extra equality is needed to deduce a bound for that subset. For Z all transposed nodes coincide. In particular a diagonal box contributes its entire volume exactly once.
 
 ## Stronger local element used for the scalar certificate
 
@@ -53,13 +52,13 @@ Indeed the remaining derivative has the same P₁,P₂ moments as before. This p
 
 Both diagonals and the determinant are checked exactly in the rational matrix builders. The coupling column of the linear term for u is −30 wᵤ Δᵢu +3E Mᵢ(Z), for w it is −30 w_w Δᵢw. Local condensation subtracts the contraction with the inverse block. Its positive pivots do not change the negative index.
 
-Add 2λ m(u)/400000, integrated by the fuel cell means. Restore the positive moment blocks conceptually before splitting off Z. In the exact matrix the negative Z energy and the additional negative variance give a strictly negative block on the N_Z independent nodes. Completing squares splits off N_Z negative directions and leaves the maximum in Z. The border is unchanged. Choose m(u)/400000 as a coordinate s (the functional is nonzero on fuel means). All terms containing s except 2λs can be absorbed into λ by a linear shear, leaving a hyperbolic plane and the form restricted to s=0. Thus an upper bound N_Z+1 on the negative index forces this restriction to be nonnegative. For true means satisfying m=0 this proves the required lower bound at k₀ after taking the supremum and infimum in the order above. Adding (k−k₀)A gives the general statement.
+Add 2λ m(u)/400000, integrated by the fuel cell means. Restore the positive moment blocks conceptually before splitting off Z. In the exact matrix the negative Z energy and the additional negative variance give a strictly negative block on the N_Z independent nodes. Completing squares splits off N_Z negative directions and leaves the maximum in Z. The border is unchanged. Choose m(u)/400000 as a coordinate s (the functional is nonzero on fuel means). All terms containing s except 2λs can be absorbed into λ by a linear shear, leaving a hyperbolic plane and the form restricted to s=0. Thus an upper bound N_Z+1 on the negative index forces this restriction to be nonnegative. For true means satisfying m=0 this proves b_{k₀,γ}(u,u) − k₀γ‖Tr u‖²_{L²(Γ)} ≥ 0 after taking the supremum and infimum in the order above. Restoring k₀γ‖Tr u‖²_{L²(Γ)} and adding (k−k₀)Aγ[u] gives the strengthened coercivity bound
 
-
+    b_{k,γ}(u,u) ≥ (k−k₀)Aγ[u] + k₀γ‖Tr u‖²_{L²(Γ)}     for all u∈W.
 
 ## Integer lower forms
 
-Use n=3 subdivisions per 10 cm horizontally and 4 per 20 cm vertically, k₀=1.021. The computational border is m/400000, an invertible rescaling. A 23-variable volume block and each exposed-face block are separately formed in fractions. Multiply by 2³⁶, floor and subtract 23 on every diagonal, dominating the error by its maximum absolute row sum. Reflection, duplication and assembly are congruences and sums preserving this lower order. In A a spare zero coordinate for the second multiplier is carried last. Ignore its diagonal in the result and take the principal submatrix on the actual coordinates. Equivalently every intermediate true multiplier diagonal receives the same or greater compensation with the spare coordinate present. No pivot uses that spare coordinate.
+Use n=3 subdivisions per 10 cm horizontally and 4 per 20 cm vertically, k₀=1.021. The computational border is m/400000, an invertible rescaling. A 23-variable volume block and each exposed-face block (with fast-group Robin omitted) are separately formed in fractions. Multiply by 2³⁶, floor and subtract 23 on every diagonal, dominating the error by its maximum absolute row sum. Reflection, duplication and assembly are congruences and sums preserving this lower order. In A a spare zero coordinate for the second multiplier is carried last. Ignore its diagonal in the result and take the principal submatrix on the actual coordinates. Equivalently every intermediate true multiplier diagonal receives the same or greater compensation with the spare coordinate present. No pivot uses that spare coordinate.
 
 Verifier A uses binary64 as integer storage. For a pivot d and p trailing entries, compute aⱼ/d, multiply by aₖ, round to nearest integer, subtract and deduct p additional units on each affected diagonal. The panel size is 64. Each pivot updates the rest of the panel immediately. Outside the panel the off-diagonal updates are deferred and the diagonal compensations are booked first. These subtractions commute because none of those entries supplies a pivot column until the panel has finished. The result is a sequence of scalar lower Schur steps.
 
@@ -67,10 +66,9 @@ The binary64 assumptions are ordinary round-to-nearest IEEE arithmetic, no fast 
 
 The symmetric error of an update has row sums ≤p in absolute value before compensation. Thus the computed trailing matrix is lower in quadratic-form order than the true Schur complement at that step, for either pivot sign. Congruence removes a pivot, adding its sign count to the remaining index. A lower form has at least as many negatives. Induction therefore gives an upper bound on the exact index. The final mass pivot is positive. The final mass coordinate contributes no negative direction.
 
+Verifier B instead constructs 29 coordinates per volume, omits the fast-group Robin entry on exposed faces, and eliminates six moments one at a time in exact fractions. It uses the same floor-minus-23 rule at scale 2⁴¹, without a spare, and reverses the traversal and changes local pivot order. It updates one triangle of a symmetric block. For a pivot d, let r=floor(2⁵⁶ aⱼ/d), by signed division with a remainder correction. The stored quotient is floor(r aₖ/2⁵⁶) by arithmetic right shift in C++20. Since |aₖ|<2⁵⁶, the absolute entry error is strictly less than 2. Hence deducting 2p on the diagonal suffices. The panel width is 48. Products use signed 128-bit integers, |r|<2⁶² is checked before narrowing, and the shifted results have magnitude at most 2⁶². All signed additions and subtractions in the optimized integer programs are compiled with overflow trapping. Both implementations free child fronts immediately, retain packed triangles, and discard eliminated columns. No external spill is needed.
 
-Verifier B instead constructs 29 coordinates per volume, then eliminates six moments one at a time in exact fractions. It uses the same floor-minus-23 rule at scale 2⁴¹, without a spare, and reverses the traversal and changes local pivot order. It updates one triangle of a symmetric block. For a pivot d, let r=floor(2⁵⁶ aⱼ/d), by signed division with a remainder correction. The stored quotient is floor(r aₖ/2⁵⁶) by arithmetic right shift in C++20. Since |aₖ|<2⁵⁶, the absolute entry error is strictly less than 2. Hence deducting 2p on the diagonal suffices. The panel width is 48. Products use signed 128-bit integers, |r|<2⁶² is checked before narrowing, and the shifted results have magnitude at most 2⁶². All signed additions and subtractions in the optimized integer programs are compiled with overflow trapping. Both implementations free child fronts immediately, retain packed triangles, and discard eliminated columns. No external spill is needed.
-
-Both accepted counts are 89,013 for each law, on 770,205 active coordinates including the border. There are 89,012 trilinear nodes. The count is an upper bound for the unrounded form. The splitting gives the reverse bound. There is no assumption concerning the second eigenvalue.
+Both accepted counts for the reserved-boundary-energy form are 89,013 for each law, on 770,205 active coordinates including the border, with strictly positive final border pivots (A: 4186884278 at 0.4692 and 4186018000 at 1/2; B: 147636636947 at 0.4692 and 147610415738 at 1/2). There are 89,012 trilinear nodes. The count is an upper bound for the unrounded form. The splitting gives the reverse bound. There is no assumption concerning the second eigenvalue.
 
 ## Restricted scalar equation
 
@@ -100,7 +98,7 @@ Thus the two norms are bounded respectively by J/2 and J. For z=B⁻¹(Sw) use 2
     R² = r_g² + (r_d + 2.76(t_g/2+t_d))²
     P² = s_g² + (s_d + 2(v_g/2+v_d))².
 
-Still use the full t and v in the product tv. 
+Still use the full t and v in the product tv.
 
 ## Signed correction, using the same single constraint
 
@@ -124,29 +122,67 @@ For the first inequality write ℙₖ(e)=(ℙₖ+ℛₖ)(e)−ℛₖ(e) and mini
 
 These give the required signs. For σ=+1 the polynomial in d has linear coefficient 4(Mg+H−tv)−2N₊L₊ and quadratic coefficient 4M−L₊². Both are positive in each run, so no larger real root is possible. This argument allows unequal distances to the two endpoints.
 
-
 The computed endpoint tests replace M and σH−tv by lower bounds, Nσ and Lσ by upper bounds. The gap and ticks are exact. Positive gaps and nonnegative norms make all substitutions safe. Both tests are strict. Continuity now gives a positive root between the endpoints. No root count inside is required.
 
 The root is positive, so the spectral radius is positive. Krein–Rutman for a compact positive operator on the L² Banach lattice gives a nonnegative eigenvector at the real radius. Consequently the radius lies inside the interval. Even extension across axes and the exchange symmetry give a full-core weak solution by averaging test functions over the eight symmetries. Conversely the full operator is also compact positive and has positive radius by extension. Averaging its nonnegative Perron vector gives a nonzero invariant vector at that radius. This proves equality and excludes any larger full-core eigenvalue even in modulus beyond the upper endpoint. No simplicity or spectral-gap assumption enters.
 
+## Quantitative Robin shift without mesh separation
 
-## Strict ordering without mesh separation
+Set γ=0.4692=1173/2500 and γ′=1/2, so γ′−γ=77/2500>0. On the invariant L² space let h≥0 be a nonzero eigenvector of the compact positive adjoint Kγ* = S Bγ⁻¹ F Aγ⁻¹ at the positive radius k=k(γ). This exists by Krein–Rutman. Then p*=Aγ⁻¹h and q*=Bγ⁻¹Fp* satisfy k Aγ p*=S q* and Bγ q*=F p*, hence b_{k,γ}(w,p*)=0 for all w∈V. At γ′ take a nonnegative nonzero Perron pair (x′*,y′*) at k′=k(γ′), solving k′ Aγ′ x′*=F y′* and Bγ′ y′*=S x′*, hence b_{k′,γ′}(x′*,w)=0 for all w∈V. Invariant equations extend to arbitrary quarter tests by averaging. Testing each pair with its counterpart gives
 
-On the invariant L² space let h≥0 be a nonzero eigenvector of the compact positive adjoint K* = S B⁻¹ F A⁻¹ at the same positive radius k. This exists by Krein–Rutman. Then p=A⁻¹h and q=B⁻¹Fp satisfy k A p=S q and B q=F p. At γ′>γ take the nonnegative Perron pair x′, y′, with k′ A′ x′=F y′ and B′ y′=S x′. Here and below a prime changes only the boundary law. Invariant equations extend to arbitrary quarter tests by averaging. Testing each pair with its counterpart gives
+    k Aγ(x′*,p*) = (S x′*,q*) = Bγ′(y′*,q*)
+                 = (F p*,y′*) + (γ′−γ) ∫Γ y′* q*
+                 = k′ Aγ(x′*,p*) + (γ′−γ) ∫Γ (k′ x′* p* + y′* q*).
 
-    k A(x′,p) = (S x′,q) = B′(y′,q)
-              = (F p,y′) + (γ′−γ) ∫Γ y′q
-              = k′ A(x′,p) + (γ′−γ) ∫Γ (k′x′p+y′q).
+All four functions are nonnegative by the weak maximum principle. Each fast field is nonzero. Weak Harnack for nonnegative supersolutions of uniformly elliptic divergence-form equations with bounded nonnegative zero-order coefficient gives strict interior positivity almost everywhere, propagating from a ball of positive integral by a chain of interior balls on the connected domain. Both thermal sources are then nonzero (F is positive on fuel), giving the same conclusion for q* and y′*. In particular m(x′*)>0, m(p*)>0, and Aγ(x′*,p*)=(h,x′*)>0. Nonnegativity passes to traces by truncation, so ∫Γ y′* q* ≥ 0. Consequently
 
-All four functions are nonnegative by the weak maximum principle. Each fast field is nonzero. Weak Harnack for nonnegative supersolutions of uniformly elliptic divergence-form equations with bounded nonnegative zero-order coefficient gives strict interior positivity almost everywhere, propagating from a ball of positive integral by a chain of interior balls on the connected domain. Both thermal sources are then nonzero (F is positive on fuel), giving the same conclusion for q and y′. In particular A(x′,p)=(h,x′)>0. Nonnegativity passes to traces by truncation.
+    k(γ)−k(γ′) = (γ′−γ) ∫Γ (k′ x′* p* + y′* q*) / Aγ(x′*,p*)
+               ≥ (γ′−γ) k′_lo ∫Γ x′* p* / Aγ(x′*,p*).
 
-For strict boundary positivity it suffices to work on a smaller open disk strictly inside the bottom face, in homogeneous reflector. There all equations have constant principal and reaction coefficients and flat homogeneous Robin data with constant coefficients. Local elliptic boundary regularity gives H² on smaller half-balls from L² right sides. Iteration on the coupled system gives smoothness up to the open disk. Equivalently first take tangential difference quotients with cutoffs, using the Robin energy, then recover normal second derivatives from each equation, iterating on smaller disks. The pointwise strong minimum principle gives positivity in the interior there. At any boundary zero the Hopf boundary point lemma applied on an interior tangent ball gives strictly negative outward derivative, contradicting the homogeneous Robin condition at zero. Thus both terms in the integral are strictly positive on a patch of positive surface measure. This reasoning requires no edge regularity. Consequently
+Now use the fine-mesh (n=16) trial fields x′ at γ′=1/2 and p at γ=0.4692. Because m(x′)>0 and m(p)>0, rescale the positive Perron pairs by positive scalars so that m(x′*)=m(x′) and m(p*)=m(p). Then eₓ := x′*−x′ ∈ W and eₚ := p*−p ∈ W. Testing the true equations against eₓ and eₚ gives
 
-    k(γ)−k(γ′) = (γ′−γ) ∫Γ (k′x′p+y′q) / Aγ(x′,p) > 0.
+    b_{k′,γ′}(eₓ,eₓ) = −b_{k′,γ′}(x′,eₓ) ≤ R′_tot ‖eₓ‖_{Aγ′},
+    b_{k,γ}(eₚ,eₚ)   = −b_{k,γ}(eₚ,p)    ≤ P_tot  ‖eₚ‖_{Aγ},
 
-This proves k(0.4692)>k(1/2), without certifying a numerical lower bound on the shift.
+where R′_tot = R′ + max(c′−k′_lo, k′_hi−c′) L_{x′} and P_tot = P + max(c−k_lo, k_hi−c) Lₚ, using the sharpened residual bounds R′, P and restricted dual-norm bounds L_{x′}² = Aγ′[x′]−.03 m(x′)²/|T|, Lₚ² = Aγ[p]−.03 m(p)²/|T|. By the reserved-boundary-energy coercivity bound,
 
-## Exact 3D flux and integration
+    (k′_lo−k₀)‖eₓ‖²_{Aγ′} + k₀γ′‖Tr eₓ‖²_{L²(Γ)} ≤ R′_tot ‖eₓ‖_{Aγ′},
+    (k_lo−k₀)‖eₚ‖²_{Aγ}   + k₀γ ‖Tr eₚ‖²_{L²(Γ)} ≤ P_tot  ‖eₚ‖_{Aγ}.
+
+For any a>0, b≥0, u,t,R≥0, the inequality a u² + b t² ≤ R u implies 4 a b t² ≤ R² and a u² ≤ R u (proved by completing the square: 4ab t² ≤ 4a(Ru−au²) = R²−(R−2au)² ≤ R²; formalized on integers in Lean as `reservedTraceBound`), and hence u ≤ R/a by dividing the nonnegative real variable u. Hence
+
+    ‖eₓ‖_{Aγ′} ≤ R′_tot / (k′_lo−k₀) ≤ 10.5693906475980542,
+    ‖eₚ‖_{Aγ}  ≤ P_tot  / (k_lo−k₀)  ≤ 10.0680544227615614,
+    ‖Tr eₓ‖_{L²(Γ)} ≤ R′_tot / (2√((k′_lo−k₀)k₀γ′)) ≤ 0.6640253808982425,
+    ‖Tr eₚ‖_{L²(Γ)} ≤ P_tot  / (2√((k_lo−k₀)k₀γ))   ≤ 0.6531358513003802.
+
+To bound ∫Γ x′* p* = ⟨Tr x′+Tr eₓ, Tr p+Tr eₚ⟩_{L²(Γ)} from below, apply the unconditional two-ball inner-product inequality: for any vectors u,v,e₁,e₂ in a real Hilbert space with ‖e₁‖≤r₁, ‖e₂‖≤r₂ and any scalar θ>0,
+
+    ⟨u+e₁, v+e₂⟩ = ⟨u,v⟩ + ⟨e₁,v⟩ + ⟨u+e₁,e₂⟩
+                 ≥ ⟨u,v⟩ + ⟨e₁,v⟩ − r₂‖u+e₁‖
+                 ≥ ⟨u,v⟩ + ⟨e₁,v⟩ − (r₂/(2θ))(‖u+e₁‖² + θ²)
+                 ≥ ⟨u,v⟩ − (r₂/(2θ))(‖u‖² + r₁² + θ²) + ⟨e₁, v − (r₂/θ)u⟩
+                 ≥ ⟨u,v⟩ − (r₂/(2θ))(‖u‖² + r₁² + θ²) − r₁‖v − (r₂/θ)u‖,
+
+using Cauchy–Schwarz twice and (‖u+e₁‖−θ)²≥0 (formalized in cleared-denominator form as `twoBallInnerProduct`). Taking u=Tr x′, v=Tr p, r₁=rₓ, r₂=rₚ and θ=3/4 clears denominators to
+
+    24 ∫Γ x′* p* ≥ 24 ∫Γ x′p − rₚ(16‖Tr x′‖² + 16 rₓ² + 9) − 8 rₓ ‖3 Tr p − 4 rₚ Tr x′‖,
+
+where ‖3 Tr p − 4 rₚ Tr x′‖² = 9‖Tr p‖² − 24 rₚ ∫Γ x′p + 16 rₚ² ‖Tr x′‖². Both independent cross-law integrators compute ∫Γ x′p = 5.1849041677046192… and confirm exact self-consistency of ‖Tr x′‖² and ‖Tr p‖² with the single-law residual logs, yielding
+
+    ∫Γ x′* p* ≥ 2.2760207817660502.
+
+For the positive denominator, since γ < γ′ we have Aγ[x′*] ≤ Aγ′[x′*], so Cauchy–Schwarz and the triangle inequality give
+
+    0 < Aγ(x′*,p*) ≤ ‖x′*‖_{Aγ}‖p*‖_{Aγ} ≤ ‖x′*‖_{Aγ′}‖p*‖_{Aγ}
+                   ≤ (‖x′‖_{Aγ′} + ‖eₓ‖_{Aγ′})(‖p‖_{Aγ} + ‖eₚ‖_{Aγ})
+                   ≤ 47551.1466306757407224.
+
+Combining all outward-rounded bounds (exact fractions in A, 256-bit Arb in B, and exact integer verification in Lean `shiftCert`, `shiftLowerBound`, and the joining theorem `shiftJoined`) yields the elementary real-variable corollary
+
+    k(0.4692) − k(1/2) > 1.517073 × 10⁻⁶ = 0.1517073 pcm > 0.15 pcm.
+
+## Exact 3D flux and boundary integration
 
 For each of (x,p,y,q), use continuous tensor Q₂ interpolation of shared values with denominator 2³⁶, including diagonal symmetry checks. Let Pⱼ be shifted Legendre polynomials with Pⱼ(1)=1. Transform each direction at the left, midpoint and right nodes by the matrix with rows (1,4,1), (−3,0,3), (2,−4,2), divided by 6. The modal denominator is W₀=216·2³⁶. Write α=c for x,p and 1 for y,q, and the respective sources as Fy, Sq, Sx, Fp. All operations below are on full boxes. Each interior face has a single coordinate-oriented normal-component polynomial of transverse degrees ≤2 with denominator W₀. Its proposal averages the two raw coordinate derivatives times αDg and adds a graph-potential difference to the mean coefficient. The graph solve is untrusted. A stores this polynomial once, verifies both nodal-interpolant traces and checks both endpoints of the reconstructed normal polynomial. B evaluates it in local outward order from each side and compares every resulting coordinate-normal integer. In coordinate orientation, add to the mean the term hᵢ(φlow−φhigh) times 1 horizontally or 1/4 vertically. Potential ticks are 2⁻⁴⁴. Round the sum once to the nearest 1/W₀ with ties away from zero. Reversing the cell order and the direction signs preserves this integer. Both implementations compare the two polynomial field traces exactly. Axis traces vanish. On exposed faces the component is −sign·αγU with sign the outward normal coordinate. Here U is the trial field. Exterior multiplication uses the exact decimal inputs.
 
@@ -159,9 +195,10 @@ These four modal coefficients define the component of degree (3,2,2) in directio
 
 For the integer bookkeeping let G=W₀·10¹⁴ and Z₀=20n·30·360 where h=(10,10,20)/n. Face denominators divide G, Rν has denominator 20G, and the four gradient defect coefficients have denominator G Z₀. The possible nonzero weight sums are 1,4,5,8,9, all dividing 360. The degree 2,3 defects have signs opposite q₂,q₃, which is immaterial when squaring a component or the corresponding signed combination. On each cell integrate by modal weights 1/∏(2νᵢ+1) times volume, or the analogous area rule. The energy and coupling products are accumulated exactly. For each residual numerator take its absolute value, divide by the indicated power of two and round **up** to an integer before squaring. Restore the corresponding scale in the rational sum. The shifts are 48 for R₀, 66 for individual and signed fast gradient defects and 71 for the combination 27 times the right thermal gradient defect plus σ4 times the left. Divide the latter norm by 27. Signed 128-bit accumulators are split by thread, zone, term and modal weight. The build traps signed overflow. Python arbitrary integers and fractions combine the sums. In the logs, row types 0 and 1 are fuel masses and undifferentiated products, 2 and 3 first directional modes, 4 and 5 Robin traces, 6 divergence, 7 gradient, 8 second directional modes (even weight key means axial), 9 and 10 the plus and minus combinations. All residual bounds include all cells. The dual estimates need no smoothness across tips, corners or other material interfaces.
 
+For the cross-law boundary integrals ∫Γ x′p, ∫Γ (x′)² and ∫Γ p² on the fine mesh (n=16, 165,376 lateral and 123,392 axial exposed Robin faces), Verifier A (`a/cross.cpp`) performs exact 2D shifted Legendre modal integration (denominator 36²·2⁷²·w) while Verifier B (`b/cross.cpp`) performs direct 2D tensor-product Q₂ Lagrange nodal mass integration using the exact 1D mass matrix M₁/30 with rows (4,2,−1), (2,16,2), (−1,2,4) (denominator 900·2⁷²). Both evaluate exact signed 128-bit sums over all 288,768 exposed faces and agree identically as exact rational numbers (checked directly in `verify_all.sh` per face category and in total); their 256-bit Arb enclosures overlap and contain those exact rational values, yield identical outward-rounded certificate integers, and match the single-law Robin norms in the residual logs.
 
 ## Numerical interface to Lean
 
-A uses upper square roots (integer square root on a 10⁻⁴⁰ grid plus one unit). B encloses the same exact weighted integers with 256-bit Arb and demands unambiguous rounding. For each law and mesh both supply one line of bounds.tsv. The first six entries give gamma times 10⁴, n, k₀ times 1000, and c, lower, upper in 10⁻¹⁰ ticks. The remaining seven are M down, then σH−tv down, Nσ up and Lσ up for minus and then plus, in 10⁻¹⁶ units. A bisects and B solves the quadratic. Both verify the adjacent failing tick. Lean checks strict margins, positivity of the upper-ray coefficients and shrink from these data.
+A uses upper square roots (integer square root on a 10⁻⁴⁰ grid plus one unit). B encloses the same exact weighted integers with 256-bit Arb and demands unambiguous rounding. For each law and mesh both supply one line of bounds.tsv, followed by a fifth `shift` line carrying the outward-rounded quantitative shift certificate. In the four enclosure lines, the first six entries give gamma times 10⁴, n, k₀ times 1000, and c, lower, upper in 10⁻¹⁰ ticks; the remaining seven are M down, then σH−tv down, Nσ up and Lσ up for minus and then plus, in 10⁻¹⁶ units. A bisects and B solves the quadratic; both verify the adjacent failing tick. In the fifth `shift` line, the fields give `k0`, `g`, `gp`, `k_lo`, `kp_lo`, `shift_tick` (in 10⁻¹² absolute k units), followed by 14 outward-rounded 10⁻¹⁶-grid integers (`P_tot`, `R_tot`, `Ap_sqrt`, `Ax_sqrt`, `ep_A`, `ex_A`, `rp`, `rx`, `u2`, `v2`, `uv`, `w`, `fast_lb`, `denom_ub`). Lean checks strict margins, positivity of the upper-ray coefficients, refinement, and every step of the quantitative shift certificate from these data.
 
-The Lean proofs are integer algebra on cleared numerators, local coefficient tests and abstract implications. In expansion take the scaled slope and offset four times their physical values, both factors equal, and the extra offset zero. In signedCorrection take R as the right action on e and action as −σ times the left action. The theorem restrictedSchur models the decomposition and uniqueness through supplied hypotheses. The analytic passage to real spaces, IVT, the spectral theorems, PDE regularity, the inertia comparison and external numerical computations remain outside the kernel. The named integerInertia and cellSums hypotheses in externalBridge identify the external obligations. The PDE enclosure is computer-assisted.
+The Lean proofs (`import Init`, `set_option autoImplicit false`, 26 named theorems, axioms `{propext, Quot.sound}`) are integer algebra on cleared numerators, local coefficient tests, and abstract implications. Specifically: `coercivity` proves nonnegativity of the abstract pencil on the zero-mass kernel (instantiated externally with the reserved-boundary-energy pencil `b_{k₀,γ}(u,u) − k₀γ‖Tr u‖²`); `reservedTraceBound` proves `4 a b t² ≤ R² ∧ a u² ≤ R u` in integers; `twoBallInnerProduct` proves the cleared-denominator integer inequality; `shiftLowerBound` proves the abstract integer inequality `shift_lb ≤ k − kp`; `shiftCert` verifies all outward-rounded integer conditions and the strict margin `shift_tick * denom_ub * 100 < (gp − g) * kp_lo * fast_lb` with `1500000 < shift_tick`; `shiftJoined` applies `shiftCert` directly to `shiftLowerBound` on any common-denominator refinement `q > 0` to prove `1500000 * q < 1517073 * q ∧ 1517073 * q ≤ k_q − kp_q ∧ 1517073 * q * denom < (5000 − 4692) * (kp_q * fast_ip + therm_ip)`; and `externalBridge` takes the inertia upper bound and frozen numerical inputs as hypotheses and returns the Boolean pass flags `r.passes = true ∧ s.passes = true`. In `expansion` take the scaled slope and offset four times their physical values, both factors equal, and the extra offset zero. In `signedCorrection` take `R` as the right action on `e` and `action` as `−σ` times the left action. The theorem `restrictedSchur` models the decomposition and uniqueness through supplied hypotheses. The elementary real-variable deductions (`u ≤ R/a` from `a u² ≤ R u`, dividing by positive real denominators, and combining the real perturbation identity with positivity), the analytic passage to real spaces, IVT, the spectral theorems, PDE regularity, the inertia comparison, and external numerical computations remain outside the kernel. The named `integerInertia`, `cellSums`, and `crossIntegral` hypotheses in `externalBridge` identify the external obligations. The PDE enclosure and quantitative shift bound are computer-assisted.

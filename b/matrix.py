@@ -92,8 +92,9 @@ def element(q, out):
                 ({i: -1, i + 1: 1, base + 7 + axis: -6}, 5 * t),
             ]:
                 plus(A, vec, vec, coeff)
-            for s in range(2):
-                faces[2 * axis + s][i + s][i + s] = alpha * gamma / h
+            if base != 0:
+                for s in range(2):
+                    faces[2 * axis + s][i + s][i + s] = alpha * gamma / h
     if f:
         cross(A, basis(0), basis(28), Q(1, 400000))
     active = list(range(29))
@@ -116,7 +117,7 @@ def element(q, out):
 
 with open(sys.argv[2], "wb") as out:
     out.write(
-        f"matrix B 1021 {law} 3 4 {source} 34272 67968 6084 56052 468 484611 7752 4338 7752 36 81\n".encode()
+        f"matrix B reserved 1021 {law} 3 4 {source} 34272 67968 6084 56052 468 484611 7752 4338 7752 36 81\n".encode()
     )
     for z in range(1, 6):
         element(z, out)

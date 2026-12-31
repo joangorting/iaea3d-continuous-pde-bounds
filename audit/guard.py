@@ -14,7 +14,7 @@ def sha(path):
 
 def inventory():
     root = Path(".")
-    files = sorted(root.rglob("*"))
+    files = sorted(p for p in root.rglob("*") if p.parts[0] != ".git")
     need(
         all(not p.is_symlink() and (p.is_file() or p.is_dir()) for p in files),
         "special file",

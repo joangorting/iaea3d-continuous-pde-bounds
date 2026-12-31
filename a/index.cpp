@@ -16,7 +16,22 @@ void require(bool ok) {
 int pos(int i, int m) { return i * m - i * (i - 1) / 2; }
 int at(int i, int j, int m) { return pos(i, m) + j - i; }
 #include <cstring>
+#include <cstdlib>
 #include <thread>
+static int thread_count() {
+  const char *env = getenv("OMP_NUM_THREADS");
+  if (!env || !*env)
+    return 4;
+  char *end = nullptr;
+  long v = strtol(env, &end, 10);
+  if (end == env || *end != '\0')
+    return 4;
+  if (v < 1)
+    return 1;
+  if (v > 4)
+    return 4;
+  return int(v);
+}
 using Vi = vector<int>;
 using Vd = vector<double>;
 int n, nz, nx, nk;
@@ -194,13 +209,15 @@ void reduce(Front &F, int p) {
             require(abs(col[q]) < 0x1p52);
         }
     };
-    if (m - e > 1200) {
-      thread one(applyPanel, 1, 4), two(applyPanel, 2, 4),
-          three(applyPanel, 3, 4);
-      applyPanel(0, 4);
-      one.join();
-      two.join();
-      three.join();
+    int nt = thread_count();
+    if (m - e > 1200 && nt > 1) {
+      vector<thread> pool;
+      pool.reserve(nt - 1);
+      for (int t = 1; t < nt; t++)
+        pool.emplace_back(applyPanel, t, nt);
+      applyPanel(0, nt);
+      for (auto &w : pool)
+        w.join();
     } else
       applyPanel(0, 1);
   }
@@ -303,7 +320,7 @@ int main(int argc, char **argv) {
   char line[1024];
   require(f && fgets(line, sizeof line, f));
   string head =
-      string("matrix A 1021 ") + law +
+      string("matrix A reserved 1021 ") + law +
       " 3 4 d51684349e1fa0bf3e7945a547bc17b80a407a157fd77e66df440e000aef1d9e "
       "34272 67968 6084 56052 468 484611 7752 4338 7752 36 81\n";
   require(head == line);
@@ -325,9 +342,8 @@ int main(int argc, char **argv) {
   }
   if (digest !=
       (law == "4692"
-           ? "1fd5ae85e283e4f4f699f70eeea70d019fffae014cdc9df693410d99681911b5"
-           : "1df5feaf0a3ea3b81af0b70b6e93aeb488f632b09a704523044ecb985f58e8a"
-             "b")) {
+           ? "e1f6367a8680f639d1af61c46a346363cc51ee46ea302b392e618b7f87386ece"
+           : "fe8c16568d627f9cac55755768db827eeb5a3b731a24a16db2ca6a51228e2364")) {
     fputs("matrix-content\n", stderr);
     return 4;
   }
@@ -337,7 +353,7 @@ int main(int argc, char **argv) {
   require(F.id.size() == 2 && all + 2 == cnt.size() && F.A[0] > 0 &&
           neg == countZ + 1 && countZ == 89012 && all == 770204 && mx <= 9000);
   printf(
-      "index A 1021 %s 3 4 "
+      "index A reserved 1021 %s 3 4 "
       "d51684349e1fa0bf3e7945a547bc17b80a407a157fd77e66df440e000aef1d9e 34272 "
       "67968 6084 56052 468 484611 7752 4338 7752 36 81 %zu %d %d %d %.0f %d\n",
       law.c_str(), cells.size(), all + 1, countZ, neg, F.A[0], mx);

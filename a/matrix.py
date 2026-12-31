@@ -64,7 +64,7 @@ def local(q):
         A -= (T[1] * sq(G[0]) + T[0] * sq(G[1]) + 3 * C * pair(*G)) / det
         for side in range(2):
             j = 1 + 2 * ax + side
-            B = g / u * (k * sq(I[j]) + sq(I[j + 7]))
+            B = g / u * sq(I[j + 7])
             B[sl] -= (
                 g
                 / u
@@ -82,7 +82,7 @@ with open(sys.argv[2], "wb") as out:
         digest == "d51684349e1fa0bf3e7945a547bc17b80a407a157fd77e66df440e000aef1d9e"
     )
     out.write(
-        f"matrix A 1021 {law} 3 4 {digest} 34272 67968 6084 56052 468 484611 7752 4338 7752 36 81\n".encode()
+        f"matrix A reserved 1021 {law} 3 4 {digest} 34272 67968 6084 56052 468 484611 7752 4338 7752 36 81\n".encode()
     )
     for q in range(1, 6):
         for mat in local(q):

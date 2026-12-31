@@ -1,7 +1,22 @@
 #include "geometry.h"
 #include <fstream>
 #include <iostream>
+#include <cstdlib>
 #include <thread>
+static int worker_count() {
+  const char *env = getenv("OMP_NUM_THREADS");
+  if (!env || !*env)
+    return 4;
+  char *end = nullptr;
+  long v = strtol(env, &end, 10);
+  if (end == env || *end != '\0')
+    return 4;
+  if (v < 1)
+    return 1;
+  if (v > 4)
+    return 4;
+  return int(v);
+}
 using namespace independent;
 using namespace std;
 using Long = int64_t;
@@ -254,27 +269,35 @@ int main(int argc, char **argv) {
   for (int k = 0; k < 19 * n; k++) {
     if (k + 1 < 19 * n)
       interpolate(slab[(k + 1) % 3], k + 1);
-    thread workers[4];
-    for (int t = 0; t < 4; t++)
-      workers[t] = thread([&, t] {
-        for (int i = t; i < m; i += 4)
-          for (int j = 0; j < m; j++) {
-            const Brick &b = slab[k % 3][i * m + j];
-            if (!b.zone)
-              break;
-            auto get = [&](int x, int y, int z) -> const Brick * {
-              if (!region(x, y, z, n, n))
-                return nullptr;
-              return &slab[z % 3][x * m + y];
-            };
-            const Brick *around[] = {get(i - 1, j, k), get(i + 1, j, k),
-                                     get(i, j - 1, k), get(i, j + 1, k),
-                                     get(i, j, k - 1), get(i, j, k + 1)};
-            logs[t].cell(b, around, i, j, k);
-          }
-      });
-    for (auto &w : workers)
-      w.join();
+    int nt = worker_count();
+    auto run_slice = [&](int t) {
+      for (int i = t; i < m; i += nt)
+        for (int j = 0; j < m; j++) {
+          const Brick &b = slab[k % 3][i * m + j];
+          if (!b.zone)
+            break;
+          auto get = [&](int x, int y, int z) -> const Brick * {
+            if (!region(x, y, z, n, n))
+              return nullptr;
+            return &slab[z % 3][x * m + y];
+          };
+          const Brick *around[] = {get(i - 1, j, k), get(i + 1, j, k),
+                                   get(i, j - 1, k), get(i, j + 1, k),
+                                   get(i, j, k - 1), get(i, j, k + 1)};
+          logs[t].cell(b, around, i, j, k);
+        }
+    };
+    if (nt == 1) {
+      run_slice(0);
+    } else {
+      vector<thread> workers;
+      workers.reserve(nt - 1);
+      for (int t = 1; t < nt; t++)
+        workers.emplace_back(run_slice, t);
+      run_slice(0);
+      for (auto &w : workers)
+        w.join();
+    }
     for (int i = 0; i < m; i++)
       for (int j = 0; j < m; j++) {
         int a = i * m + j;
